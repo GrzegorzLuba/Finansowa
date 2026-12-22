@@ -11,6 +11,14 @@ Edytuj `walory.json`. Po zapisaniu na gałęzi `main` strona odświeży się sam
 - **Akcje, ETF, surowce, waluty:** `symbol` z finance.yahoo.com. Spółki z GPW
   mają końcówkę `.WA`, np. `SNT.WA`. Kurs euro to `EURPLN=X`.
 
+## Dywidendy
+
+Kwoty i dni odcięcia pobierają się same dla walorów, które mają w `walory.json`
+pole `wyplaty`. Yahoo nie podaje dnia wypłaty, więc trzeba go dopisać:
+`"dzień odcięcia": "dzień wypłaty"`. Bez tego dywidenda będzie
+wśród planowanych, z dniem „jeszcze nieznany”. Pole `planowane` to orientacyjne
+terminy wypłat w roku (miesiąc-dzień), a `planowane_opis` to tekst pod nimi.
+
 ## Publikacja
 
 Settings → Pages → Source: **Deploy from a branch**, gałąź `main`, folder `/ (root)`.

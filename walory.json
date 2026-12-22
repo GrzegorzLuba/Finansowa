@@ -5,7 +5,10 @@
   { "symbol": "FWRA.L", "nazwa": "FWRA", "grupa": "ETF",
     "opis": "Invesco FTSE All-World UCITS ETF Acc, giełda w Londynie" },
   { "symbol": "ETFBDIVPL.WA", "nazwa": "Beta ETF Dywidenda Plus", "grupa": "ETF",
-    "opis": "ETF na indeks WIGdivplus, GPW" },
+    "opis": "ETF na indeks WIGdivplus, GPW",
+    "wyplaty": { "2026-05-06": "2026-05-26", "2026-08-03": "2026-09-01", "2026-11-03": "2026-12-04" },
+    "planowane": ["03-08", "06-01", "09-01", "12-06"],
+    "planowane_opis": "Fundusz celuje w cztery wypłaty w roku, mniej więcej w tych terminach. Dokładny dzień i kwotę ogłasza po każdym sprawozdaniu kwartalnym. Wypłaty nie ma, gdy dochód nie przekracza 0,25% wartości aktywów." },
 
   { "symbol": "SNT.WA", "nazwa": "Synektik", "grupa": "Akcje",
     "opis": "GPW" },

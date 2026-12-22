@@ -81,11 +81,20 @@ dd { font-weight: 600; }
 
 #zmiana small { display: block; font-size: 14px; color: var(--tekst-2); }
 .wzrost, .spadek { white-space: nowrap; }
+#dywidendy { margin-top: 18px; border-top: 1px solid var(--linia); padding-top: 14px; }
+#planowane { margin-top: 18px; }
+#dywidendy h3 { margin: 0 0 6px; font-size: 17px; }
+#dywidendy table { width: 100%; max-width: 560px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#dywidendy th, #dywidendy td { padding: 6px 8px 6px 0; text-align: left; border-bottom: 1px solid var(--linia); }
+#dywidendy th { font-size: 14px; font-weight: 600; color: var(--tekst-2); }
+#dywidendy p { margin-top: 8px; font-size: 14px; color: var(--tekst-2); }
+
 @media (max-width: 860px) {
   body { padding: 16px 12px 24px; }
   main { grid-template-columns: minmax(0, 1fr); }
   #szczegoly { order: -1; padding: 16px 14px; }
   #wykres { height: 260px; }
+  #dywidendy td { font-size: 14px; }
   #zakresy { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); }
   #zakresy button { padding: 10px 8px; }
 }

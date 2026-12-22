@@ -113,7 +113,39 @@ async function wybierz() {
   $("zmiana").replaceChildren("Zmiana dzienna: ",
     zeZnakiem(w.kurs - w.poprzedni, ` ${w.waluta} (${zmiana(w.poprzedni, w.kurs).lastChild.textContent})`, miejsca(w.kurs)),
     el("small", {}, `Stan na ${dzien(w.data)}, względem poprzedniego notowania`));
+  pokazDywidendy(pamiec.get(w.symbol).dywidendy);
   pokazZakres();
+}
+
+const DZIEN_MS = 864e5;
+/** Najbliższe cztery terminy z listy ["MM-DD", ...], bez tych, dla których dywidenda jest już ogłoszona lub wypłacona. */
+function najblizszeTerminy(terminy, dywidendy, dzis) {
+  const rok = Number(dzis.slice(0, 4));
+  // Gdy nie znamy dnia wypłaty, przyjmujemy do porównania miesiąc po odcięciu prawa.
+  const znane = dywidendy.map((d) => (d.wyplata ? Date.parse(d.wyplata) : Date.parse(d.odciecie) + 30 * DZIEN_MS));
+  return [rok, rok + 1].flatMap((r) => terminy.map((t) => `${r}-${t}`))
+    .filter((t) => t >= dzis && !znane.some((z) => Math.abs(z - Date.parse(t)) < 45 * DZIEN_MS))
+    .slice(0, 4);
+}
+
+/** Nowa dywidenda przychodzi z Yahoo sama, a jej dzień wypłaty dopisuje się w walory.json. */
+function pokazDywidendy(dywidendy = []) {
+  const dzis = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
+  const wiersz = (...pola) => el("tr", {}, ...pola.map((p) => el("td", {}, p)));
+  const kwotaD = (d) => `${liczba(d.kwota, 2)} ${walor.waluta}`;
+  const wyplacone = dywidendy.filter((d) => d.wyplata && d.wyplata <= dzis).reverse();
+  const ogloszone = dywidendy.filter((d) => !d.wyplata || d.wyplata > dzis);
+  const terminy = najblizszeTerminy(walor.planowane || [], dywidendy, dzis);
+
+  $("wyplacone").querySelector("tbody").replaceChildren(
+    ...wyplacone.map((d) => wiersz(dzien(d.wyplata), kwotaD(d), dzien(d.odciecie))));
+  $("planowane").querySelector("tbody").replaceChildren(
+    ...ogloszone.map((d) => wiersz(d.wyplata ? dzien(d.wyplata) : "jeszcze nieznany", kwotaD(d), dzien(d.odciecie))),
+    ...terminy.map((t) => wiersz(`ok. ${dzien(t)}`, "nieogłoszona", "nieogłoszone")));
+  $("planowane-opis").textContent = walor.planowane_opis || "";
+  $("wyplacone").hidden = !wyplacone.length;
+  $("planowane").hidden = !ogloszone.length && !terminy.length;
+  $("dywidendy").hidden = $("wyplacone").hidden && $("planowane").hidden;
 }
 
 function pokazZakres() {

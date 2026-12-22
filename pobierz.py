@@ -40,7 +40,11 @@ def poprzednie_pliki():
 
 
 def pobierz(symbol):
-    """Zwraca (waluta, [[data, kurs zamknięcia], ...]) od najstarszej sesji."""
+    """Zwraca (waluta, notowania, dywidendy).
+
+    Notowania to [[data, kurs zamknięcia], ...] od najstarszej sesji,
+    a dywidendy to [[dzień odcięcia, kwota], ...] w tej samej kolejności.
+    """
     for proba in range(1, PROBY + 1):
         try:
             walor = yf.Ticker(symbol)
@@ -50,7 +54,9 @@ def pobierz(symbol):
                 raise ValueError("brak notowań, sprawdź symbol")
             notowania = [[d.strftime("%Y-%m-%d"), float(f"{k:.6g}") if k < 1000 else round(float(k), 2)]
                          for d, k in kursy.items()]
-            return walor.history_metadata.get("currency", ""), notowania
+            dywidendy = [[d.strftime("%Y-%m-%d"), round(float(k), 4)]
+                         for d, k in historia["Dividends"].items() if k > 0]
+            return walor.history_metadata.get("currency", ""), notowania, dywidendy
         except Exception as blad:
             print(f"  {symbol}: próba {proba}/{PROBY} nieudana: {blad}", file=sys.stderr)
             if proba == PROBY:
@@ -86,13 +92,16 @@ def main():
         stare = json.loads(stary_plik.read_text(encoding="utf-8")) if stary_plik else {}
         przebieg = []  # kursy z ostatniej sesji
         try:
-            waluta, notowania = pobierz(w["symbol"])
+            waluta, notowania, dywidendy = pobierz(w["symbol"])
             try:
                 przebieg = pobierz_dzien(w["symbol"])
             except Exception as blad:
                 print(f"{w['symbol']}: brak kursów z dnia: {blad}", file=sys.stderr)
                 przebieg = stare.get("dzien", [])
-            zapisz(plik, {"symbol": w["symbol"], "waluta": waluta, "dzien": przebieg}, "notowania", notowania)
+            pola = {"symbol": w["symbol"], "waluta": waluta, "dzien": przebieg}
+            if "wyplaty" in w:  # Yahoo podaje tylko dzień odcięcia, dni wypłaty są w walory.json
+                pola["dywidendy"] = [{"odciecie": d, "kwota": k, "wyplata": w["wyplaty"].get(d)} for d, k in dywidendy]
+            zapisz(plik, pola, "notowania", notowania)
             udane += 1
         except Exception:
             if not stare:
