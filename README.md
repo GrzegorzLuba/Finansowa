@@ -14,8 +14,8 @@ Edytuj `walory.json`. Po zapisaniu na gałęzi `main` strona odświeży się sam
 ## Dywidendy
 
 Kwoty i dni odcięcia pobierają się same dla walorów, które mają w `walory.json`
-pole `wyplaty`. Yahoo nie podaje dnia wypłaty, więc trzeba go dopisać:
-`"dzień odcięcia": "dzień wypłaty"`. Bez tego dywidenda będzie
+pole `wyplaty`. Yahoo nie podaje dnia dywidendy ani wypłaty, więc trzeba je dopisać:
+`"dzień odcięcia": { "dzien": "dzień dywidendy", "wyplata": "dzień wypłaty" }`. Bez tego dywidenda będzie
 wśród planowanych, z dniem „jeszcze nieznany”. Pole `planowane` to orientacyjne
 terminy wypłat w roku (miesiąc-dzień), a `planowane_opis` to tekst pod nimi.
 

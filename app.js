@@ -132,7 +132,7 @@ function najblizszeTerminy(terminy, dywidendy, dzis) {
     .slice(0, 4);
 }
 
-/** Nowa dywidenda przychodzi z Yahoo sama, a jej dzień wypłaty dopisuje się w walory.json. */
+/** Nowa dywidenda przychodzi z Yahoo sama, a dzień dywidendy i wypłaty dopisuje się w walory.json. */
 function pokazDywidendy(dywidendy = []) {
   const dzis = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
   const wiersz = (...pola) => el("tr", {}, ...pola.map((p) => el("td", {}, p)));
@@ -142,12 +142,12 @@ function pokazDywidendy(dywidendy = []) {
   const terminy = najblizszeTerminy(walor.planowane || [], dywidendy, dzis);
 
   $("wyplacone").querySelector("tbody").replaceChildren(
-    ...wyplacone.map((d) => wiersz(dzien(d.wyplata), kwotaD(d), dzien(d.odciecie))));
+    ...wyplacone.map((d) => wiersz(dzien(d.wyplata), kwotaD(d), d.dzien ? dzien(d.dzien) : "jeszcze nieznany")));
   const suma = wyplacone.reduce((s, d) => s + d.kwota, 0);
   $("wyplacone").querySelector("tfoot").replaceChildren(wiersz("Razem", kwotaD({ kwota: suma }), ""));
   $("planowane").querySelector("tbody").replaceChildren(
-    ...ogloszone.map((d) => wiersz(d.wyplata ? dzien(d.wyplata) : "jeszcze nieznany", kwotaD(d), dzien(d.odciecie))),
-    ...terminy.map((t) => wiersz(`ok. ${dzien(t)}`, "nieogłoszona", "nieogłoszone")));
+    ...ogloszone.map((d) => wiersz(d.wyplata ? dzien(d.wyplata) : "jeszcze nieznany", kwotaD(d), d.dzien ? dzien(d.dzien) : "jeszcze nieznany")),
+    ...terminy.map((t) => wiersz(`ok. ${dzien(t)}`, "nieogłoszona", "nieogłoszony")));
   $("planowane-opis").textContent = walor.planowane_opis || "";
   $("wyplacone").hidden = !wyplacone.length;
   $("planowane").hidden = !ogloszone.length && !terminy.length;
