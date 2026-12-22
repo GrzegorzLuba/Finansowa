@@ -10,9 +10,6 @@ Edytuj `walory.json`. Po zapisaniu na gałęzi `main` strona odświeży się sam
 
 - **Akcje, ETF, surowce, waluty:** `symbol` z finance.yahoo.com. Spółki z GPW
   mają końcówkę `.WA`, np. `SNT.WA`. Kurs euro to `EURPLN=X`.
-- **Obligacje EDO:** `zakup` to dzień zakupu, a `oprocentowanie` to lista stawek
-  w procentach dla kolejnych lat. Co roku, w rocznicę zakupu, dopisz nową stawkę
-  (inflacja + marża). Bez niej strona oznaczy obligację jako nieaktualną.
 
 ## Zysk z inwestycji
 

@@ -59,7 +59,7 @@ h2 { font-size: 20px; line-height: 1.25; }
 
 #wykres { position: relative; height: 340px; touch-action: pan-y; border-radius: 4px; }
 #wykres svg { display: block; width: 100%; height: 100%; }
-#wykres text { fill: var(--tekst-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+#wykres text { paint-order: stroke; stroke: var(--karta); stroke-width: 4px; fill: var(--tekst-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .siatka { stroke: var(--linia); }
 .seria { fill: none; stroke: var(--seria); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .pole { fill: var(--seria); opacity: .1; }
@@ -112,6 +112,6 @@ th:first-child, td:first-child { text-align: left; }
   #portfel-suma { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   #portfel-suma dd { font-size: 17px; }
   #wykres { height: 260px; }
-  #zakresy { display: grid; grid-template-columns: repeat(3, 1fr); }
+  #zakresy { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); }
   #zakresy button { padding: 10px 8px; }
 }

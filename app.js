@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const DANE = location.hostname === "localhost"
   ? "data/" : "https://raw.githubusercontent.com/GrzegorzLuba/Finansowa/dane/data/";
 const ZAKRESY = [
+  ["1 dzień", null],   // przebieg ostatniej sesji, bez daty początkowej
   ["1 mies.", (d) => d.setUTCMonth(d.getUTCMonth() - 1)],
   ["3 mies.", (d) => d.setUTCMonth(d.getUTCMonth() - 3)],
   ["6 mies.", (d) => d.setUTCMonth(d.getUTCMonth() - 6)],
@@ -17,7 +18,8 @@ let spis = [];
 let walor = null;      // wybrany wpis ze spisu
 let historia = [];     // cała historia wybranego waloru: [[data, kurs], ...]
 let widok = [];        // część historii w wybranym zakresie
-let zakres = 4;
+let przebieg = [];     // kursy z ostatniej sesji: [[czas, kurs], ...]; bywa pusty
+let zakres = 5;
 const pamiec = new Map();
 
 // ---------- formatowanie ----------
@@ -27,6 +29,10 @@ const liczba = (k, m = miejsca(k)) =>
 const kwota = (k, waluta) => `${liczba(k)} ${waluta}`.trim();
 const dzien = (d, opcje = { day: "numeric", month: "long", year: "numeric" }) =>
   new Date(d).toLocaleDateString("pl-PL", { ...opcje, timeZone: "UTC" });
+
+const godzina = (d) => new Date(d).toLocaleTimeString("pl-PL", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Warsaw" });
+/** Opis punktu wykresu: "2026-12-22" to dzień, a "2026-12-22T08:05Z" to godzina w Polsce. */
+const chwila = (d) => (d.length > 10 ? godzina(d) : dzien(d));
 
 function el(znacznik, atrybuty = {}, ...dzieci) {
   const e = document.createElement(znacznik);
@@ -85,13 +91,14 @@ async function wybierz() {
     p.toggleAttribute("aria-current", p.dataset.symbol === w.symbol);
   }
   try {
-    if (!pamiec.has(w.symbol)) pamiec.set(w.symbol, (await json(DANE + w.plik)).notowania);
+    if (!pamiec.has(w.symbol)) pamiec.set(w.symbol, await json(DANE + w.plik));
   } catch (e) {
     return komunikat(`Nie udało się wczytać historii: ${w.nazwa}. Odśwież stronę.`);
   }
   const innyWalor = walor?.symbol !== w.symbol;
   walor = w;
-  historia = pamiec.get(w.symbol);
+  historia = pamiec.get(w.symbol).notowania;
+  przebieg = pamiec.get(w.symbol).dzien || [];
   // Plik z historią może być o kilka minut starszy niż spis, więc ostatni punkt bierzemy ze spisu.
   if (historia.at(-1)[0] === w.data) historia.at(-1)[1] = w.kurs;
   else if (historia.at(-1)[0] < w.data) historia.push([w.data, w.kurs]);
@@ -109,30 +116,41 @@ async function wybierz() {
 }
 
 function pokazZakres() {
-  [...$("zakresy").children].forEach((p, i) => p.setAttribute("aria-pressed", String(i === zakres)));
-  const od = new Date(historia.at(-1)[0]);
-  ZAKRESY[zakres][1](od);
-  const granica = od.toISOString().slice(0, 10);
-  // Punktem odniesienia jest ostatnie zamknięcie nie późniejsze niż początek zakresu.
-  let start = historia.findIndex(([d]) => d > granica);
-  start = Math.max(0, start - 1);
-  widok = historia.slice(start);
-  if (widok.length < 2) widok = historia.slice(-2);
+  const jestDzien = przebieg.length > 1;
+  // Gdy nie udało się pobrać kursów z dnia, pokazujemy najkrótszy z pozostałych zakresów.
+  const wybrany = zakres === 0 && !jestDzien ? 1 : zakres;
+  [...$("zakresy").children].forEach((p, i) => {
+    p.setAttribute("aria-pressed", String(i === wybrany));
+    p.hidden = i === 0 && !jestDzien;
+  });
+  widok = wybrany === 0 ? przebieg : wytnij(ZAKRESY[wybrany][1]);
 
   const kursy = widok.map(([, k]) => k);
   const min = widok[kursy.indexOf(Math.min(...kursy))], max = widok[kursy.indexOf(Math.max(...kursy))];
   const pozycja = (nazwa, ...wartosc) => el("div", {}, el("dt", {}, nazwa), el("dd", {}, ...wartosc));
   $("podsumowanie").replaceChildren(
-    pozycja(`Zmiana od ${dzien(widok[0][0])}`, zmiana(kursy[0], kursy.at(-1))),
-    pozycja(`Najniżej, ${dzien(min[0])}`, kwota(min[1], walor.waluta)),
-    pozycja(`Najwyżej, ${dzien(max[0])}`, kwota(max[1], walor.waluta)));
+    pozycja(`Zmiana od ${chwila(widok[0][0])}`, zmiana(kursy[0], kursy.at(-1))),
+    pozycja(`Najniżej, ${chwila(min[0])}`, kwota(min[1], walor.waluta)),
+    pozycja(`Najwyżej, ${chwila(max[0])}`, kwota(max[1], walor.waluta)));
+  if (wybrany === 0) $("podsumowanie").prepend(pozycja("Sesja", dzien(widok.at(-1)[0])));
   rysujWykres();
   if ($("tabela").open) rysujTabele();
 }
 
+/** Część historii od daty, którą ustawia przesun(data). */
+function wytnij(przesun) {
+  const od = new Date(historia.at(-1)[0]);
+  przesun(od);
+  const granica = od.toISOString().slice(0, 10);
+  // Punktem odniesienia jest ostatnie zamknięcie nie późniejsze niż początek zakresu.
+  let start = historia.findIndex(([d]) => d > granica);
+  start = Math.max(0, start - 1);
+  return historia.length - start < 2 ? historia.slice(-2) : historia.slice(start);
+}
+
 function rysujTabele() {
   const wiersze = widok.map(([d, k], i) => el("tr", {},
-    el("td", {}, dzien(d)), el("td", {}, liczba(k)), el("td", {}, i ? zmiana(widok[i - 1][1], k) : "–")));
+    el("td", {}, chwila(d)), el("td", {}, liczba(k)), el("td", {}, i ? zmiana(widok[i - 1][1], k) : "–")));
   $("tabela").querySelector("tbody").replaceChildren(...wiersze.reverse());
 }
 
@@ -149,6 +167,13 @@ function podzialkaX(szerokosc) {
   const t0 = Date.parse(widok[0][0]), dni = (Date.parse(widok.at(-1)[0]) - t0) / 864e5;
   const maks = Math.max(3, Math.floor(szerokosc / 65));
   const wynik = [];
+  if (widok[0][0].length > 10) {
+    const co = [1, 2, 3, 4, 6].find((h) => dni * 24 / h <= maks) || 8;
+    for (let t = Math.ceil(t0 / 36e5) * 36e5; t < t0 + dni * 864e5; t += 36e5) {
+      if (parseInt(godzina(t), 10) % co === 0) wynik.push([t, godzina(t)]);
+    }
+    return wynik;
+  }
   if (dni <= 45) {
     const co = Math.ceil(dni / maks);
     for (let i = co; i < dni; i += co) wynik.push([t0 + i * 864e5, { day: "numeric", month: "short" }]);
@@ -190,17 +215,21 @@ function rysujWykres() {
   for (const [t, opcje] of podzialkaX(szer)) {
     if (x(t) < 20 || x(t) > szer - 16 || x(t) - koniec < 48) continue;
     koniec = x(t);
-    s.append(svg("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, dzien(t, opcje)));
+    s.append(svg("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, typeof opcje === "string" ? opcje : dzien(t, opcje)));
+  }
+  const punkty = kursy.map((k, i) => `${x(czasy[i]).toFixed(1)},${y(k).toFixed(1)}`);
+  s.append(
+    svg("path", { class: "pole", d: `M${x(czasy[0])},${dol}L${punkty.join("L")}L${x(czasy.at(-1))},${dol}Z` }),
+    svg("path", { class: "seria", d: `M${punkty.join("L")}` }));
+  if (widok === przebieg && walor.poprzedni > min && walor.poprzedni < max) {
+    s.append(svg("line", { x1: 0, x2: szer, y1: y(walor.poprzedni), y2: y(walor.poprzedni), class: "zakup" }),
+      svg("text", { x: szer - 4, y: y(walor.poprzedni) + (y(walor.poprzedni) < 30 ? 16 : -6), "text-anchor": "end" }, "Poprzednie zamknięcie"));
   }
   const cenaZakupu = pozycje[walor.symbol]?.cena;
   if (cenaZakupu > min && cenaZakupu < max) {
     s.append(svg("line", { x1: 0, x2: szer, y1: y(cenaZakupu), y2: y(cenaZakupu), class: "zakup" }),
       svg("text", { x: 4, y: y(cenaZakupu) + (y(cenaZakupu) < 30 ? 16 : -6) }, "Twoja średnia cena"));
   }
-  const punkty = kursy.map((k, i) => `${x(czasy[i]).toFixed(1)},${y(k).toFixed(1)}`);
-  s.append(
-    svg("path", { class: "pole", d: `M${x(czasy[0])},${dol}L${punkty.join("L")}L${x(czasy.at(-1))},${dol}Z` }),
-    svg("path", { class: "seria", d: `M${punkty.join("L")}` }));
   const celownik = svg("line", { y1: gora, y2: dol, class: "celownik", visibility: "hidden" });
   const punkt = svg("circle", { r: 5, class: "punkt", cx: x(czasy.at(-1)), cy: y(kursy.at(-1)) });
   s.append(celownik, punkt);
@@ -208,7 +237,7 @@ function rysujWykres() {
   const dymek = el("div", { id: "dymek", hidden: "" });
   $("wykres").replaceChildren(s, dymek);
   $("wykres").setAttribute("aria-label",
-    `Wykres kursu: ${walor.nazwa}, od ${dzien(widok[0][0])} do ${dzien(widok.at(-1)[0])}. Strzałki w lewo i prawo pokazują kolejne dni.`);
+    `Wykres kursu: ${walor.nazwa}, od ${chwila(widok[0][0])} do ${chwila(widok.at(-1)[0])}. Strzałki w lewo i prawo pokazują kolejne punkty.`);
 
   wskazany = null;
   wskaz = (i) => {
@@ -221,7 +250,7 @@ function rysujWykres() {
     if (i === null) return;
     celownik.setAttribute("x1", px);
     celownik.setAttribute("x2", px);
-    dymek.replaceChildren(el("b", {}, kwota(kursy[n], walor.waluta)), dzien(widok[n][0]));
+    dymek.replaceChildren(el("b", {}, kwota(kursy[n], walor.waluta)), chwila(widok[n][0]));
     const sz = dymek.offsetWidth;
     dymek.style.left = `${px + 12 + sz > szer ? Math.max(0, px - 12 - sz) : px + 12}px`;
   };
