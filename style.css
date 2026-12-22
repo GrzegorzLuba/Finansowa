@@ -71,7 +71,8 @@ h2 { font-size: 20px; line-height: 1.25; }
   background: var(--karta); border: 1px solid var(--linia); border-radius: 6px; font-size: 14px;
   box-shadow: 0 2px 8px rgb(0 0 0 / .12);
 }
-#dymek b { display: block; font-size: 16px; }
+#dymek b, #dymek div { display: block; }
+#dymek b { font-size: 16px; }
 
 #podsumowanie { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 14px; }
 dt { color: var(--tekst-2); font-size: 14px; }
@@ -80,14 +81,6 @@ dd { font-weight: 600; }
 
 #zmiana small { display: block; font-size: 14px; color: var(--tekst-2); }
 .wzrost, .spadek { white-space: nowrap; }
-details { margin-top: 18px; border-top: 1px solid var(--linia); padding-top: 12px; }
-summary { cursor: pointer; }
-.przewijanie { max-height: 320px; overflow: auto; margin-top: 8px; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th { position: sticky; top: 0; background: var(--karta); font-size: 14px; color: var(--tekst-2); font-weight: 600; }
-th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--linia); }
-th:first-child, td:first-child { text-align: left; }
-
 @media (max-width: 860px) {
   body { padding: 16px 12px 24px; }
   main { grid-template-columns: minmax(0, 1fr); }

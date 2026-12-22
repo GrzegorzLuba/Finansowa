@@ -130,12 +130,10 @@ function pokazZakres() {
   const min = widok[kursy.indexOf(Math.min(...kursy))], max = widok[kursy.indexOf(Math.max(...kursy))];
   const pozycja = (nazwa, ...wartosc) => el("div", {}, el("dt", {}, nazwa), el("dd", {}, ...wartosc));
   $("podsumowanie").replaceChildren(
-    pozycja(`Zmiana od ${chwila(widok[0][0])}`, zmiana(kursy[0], kursy.at(-1))),
     pozycja(`Najniżej, ${chwila(min[0])}`, kwota(min[1], walor.waluta)),
     pozycja(`Najwyżej, ${chwila(max[0])}`, kwota(max[1], walor.waluta)));
   if (wybrany === 0) $("podsumowanie").prepend(pozycja("Sesja", dzien(widok.at(-1)[0])));
   rysujWykres();
-  if ($("tabela").open) rysujTabele();
 }
 
 /** Część historii od daty, którą ustawia przesun(data). */
@@ -147,12 +145,6 @@ function wytnij(przesun) {
   let start = historia.findIndex(([d]) => d > granica);
   start = Math.max(0, start - 1);
   return historia.length - start < 2 ? historia.slice(-2) : historia.slice(start);
-}
-
-function rysujTabele() {
-  const wiersze = widok.map(([d, k], i) => el("tr", {},
-    el("td", {}, chwila(d)), el("td", {}, liczba(k)), el("td", {}, i ? zmiana(widok[i - 1][1], k) : "–")));
-  $("tabela").querySelector("tbody").replaceChildren(...wiersze.reverse());
 }
 
 // ---------- wykres ----------
@@ -246,8 +238,14 @@ function rysujWykres() {
     if (i === null) return;
     celownik.setAttribute("x1", px);
     celownik.setAttribute("x2", px);
+    const wDniu = widok === przebieg;
+    const poprzedni = wDniu ? walor.poprzedni : kursy[n - 1];
     dymek.replaceChildren(el("b", {}, kwota(kursy[n], walor.waluta)), chwila(widok[n][0]));
+    if (poprzedni) dymek.append(el("div", {}, zmiana(poprzedni, kursy[n], wDniu ? " od poprzedniego zamknięcia" : " od poprzedniej sesji")));
+    if (n) dymek.append(el("div", {}, zmiana(kursy[0], kursy[n], ` od ${chwila(widok[0][0])}`)));
     const sz = dymek.offsetWidth;
+    // Okienko w tej połowie wysokości, w której nie zasłania wskazanego punktu.
+    dymek.style.top = `${y(kursy[n]) < H / 2 ? dol - dymek.offsetHeight : 0}px`;
     dymek.style.left = `${px + 12 + sz > szer ? Math.max(0, px - 12 - sz) : px + 12}px`;
   };
   wskaz.zPiksela = (px) => {
@@ -276,7 +274,9 @@ ZAKRESY.forEach(([nazwa], i) => {
 const naWykresie = (e) => wskaz.zPiksela(e.clientX - $("wykres").getBoundingClientRect().left);
 $("wykres").addEventListener("pointermove", naWykresie);
 $("wykres").addEventListener("pointerdown", naWykresie);
-$("wykres").addEventListener("pointerleave", () => wskaz(null));
+// Po dotknięciu okienko zostaje, aż ktoś dotknie poza wykresem.
+$("wykres").addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") wskaz(null); });
+document.addEventListener("pointerdown", (e) => { if (!$("wykres").contains(e.target)) wskaz(null); });
 $("wykres").addEventListener("blur", () => wskaz(null));
 $("wykres").addEventListener("keydown", (e) => {
   const krok = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -284,7 +284,6 @@ $("wykres").addEventListener("keydown", (e) => {
   e.preventDefault();
   wskaz(Math.min(widok.length - 1, Math.max(0, (wskazany ?? widok.length - 1) + krok)));
 });
-$("tabela").addEventListener("toggle", () => $("tabela").open && rysujTabele());
 new ResizeObserver(() => walor && rysujWykres()).observe($("wykres"));
 addEventListener("hashchange", wybierz);
 
