@@ -189,6 +189,14 @@ function pokazZakres() {
     pozycja(`Zmiana od ${od}`, zmianaKwotowa(start, koniec, walor.waluta)),
     pozycja(`Najniżej, ${chwila(min[0])}`, kwota(min[1], walor.waluta)),
     pozycja(`Najwyżej, ${chwila(max[0])}`, kwota(max[1], walor.waluta)));
+  const dywidendy = pamiec.get(walor.symbol).dywidendy;
+  if (dywidendy) {
+    // Kto kupił po kursie z początku zakresu, dostaje dywidendy z odcięciem prawa po tym dniu.
+    const odDnia = wybrany === 0 ? historia.at(-2)[0] : widok[0][0];
+    const suma = dywidendy.filter((d) => d.odciecie > odDnia).reduce((s, d) => s + d.kwota, 0);
+    const opis = suma ? `Całkowity zwrot, w tym dywidendy ${liczba(suma, 2)} ${walor.waluta}` : "Całkowity zwrot, bez dywidend w tym okresie";
+    $("podsumowanie").children[0].after(pozycja(opis, zmianaKwotowa(start, koniec + suma, walor.waluta)));
+  }
   if (wybrany === 0) $("podsumowanie").prepend(pozycja("Sesja", dzien(widok.at(-1)[0])));
   rysujWykres();
 }
