@@ -80,13 +80,6 @@ const zmianaKwotowa = (od, doKursu, waluta) =>
   zeZnakiem(doKursu - od, ` ${waluta} (${zmiana(od, doKursu).lastChild.textContent})`, miejsca(doKursu));
 
 // ---------- lista ----------
-function iskra(kursy) {
-  const min = Math.min(...kursy), rozstep = Math.max(...kursy) - min || 1;
-  const d = kursy.map((k, i) => `${2 + (i / (kursy.length - 1)) * 60},${25 - ((k - min) / rozstep) * 22}`).join(" ");
-  const s = svg("svg", { viewBox: "0 0 64 28", "aria-hidden": "true" });
-  s.append(svg("polyline", { points: d, class: "seria", style: "stroke-width:1.5" }));
-  return s;
-}
 function rysujListe() {
   $("lista").replaceChildren();
   const grupy = Map.groupBy ? Map.groupBy(spis, (w) => w.grupa) : spis.reduce(
@@ -96,7 +89,6 @@ function rysujListe() {
     for (const w of walory) {
       const p = el("button", { type: "button", "data-symbol": w.symbol },
         el("span", { class: "nazwa" }, w.nazwa, el("small", {}, w.aktualne ? (w.symbol === w.nazwa ? "" : w.symbol) : `nieaktualne, z ${dzien(w.data)}`)),
-        iskra(w.ostatnie),
         el("span", { class: "liczby" }, liczba(w.kurs), el("span", { class: "waluta" }, ` ${w.waluta}`), el("small", {}, zmiana(w.poprzedni, w.kurs))));
       p.addEventListener("click", () => {
         location.hash = encodeURIComponent(w.symbol);

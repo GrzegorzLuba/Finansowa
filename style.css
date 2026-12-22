@@ -34,7 +34,7 @@ main { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 16px; al
 #lista { padding: 8px; }
 #lista h3 { margin: 0; padding: 12px 10px 4px; font-size: 14px; font-weight: 600; color: var(--tekst-2); }
 #lista button {
-  display: grid; grid-template-columns: minmax(0, 1fr) 64px 116px; gap: 8px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center;
   width: 100%; padding: 9px 10px; border: 0; border-radius: 6px; background: none; text-align: left;
 }
 #lista button:hover { background: var(--tlo); }
@@ -43,7 +43,6 @@ main { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 16px; al
 #lista .liczby { text-align: right; font-variant-numeric: tabular-nums; line-height: 1.3; }
 #lista small { display: block; font-size: 13px; color: var(--tekst-2); }
 #lista .waluta { font-size: 13px; color: var(--tekst-2); }
-#lista svg { width: 64px; height: 28px; }
 
 .strzalka { font-size: .8em; }
 .wzrost .strzalka { color: var(--wzrost); }
