@@ -159,7 +159,7 @@ function pokazDywidendy(dywidendy = []) {
   const suma = (lista, pole) => lista.reduce((s, d) => s + pole(d), 0);
   $("wyplacone").querySelector("tfoot").replaceChildren(
     wiersz("Razem", kwotaD({ kwota: suma(wyplacone, (d) => d.kwota) }), ""),
-    wiersz("Razem z 12 miesięcy", `${liczba(suma(wyplacone.filter((d) => d.wyplata > rokTemu), procent), 2)}%`, ""));
+    wiersz("Rocznie", `${liczba(suma(wyplacone.filter((d) => d.wyplata > rokTemu), procent), 2)}%`, ""));
   $("planowane").querySelector("tbody").replaceChildren(
     ...ogloszone.map((d) => wiersz(d.wyplata ? dzien(d.wyplata) : "jeszcze nieznany", kwotaD(d), dzien(d.kupno))),
     ...terminy.map((t) => wiersz(`ok. ${dzien(t)}`, "nieogłoszona", "nieogłoszony")));
