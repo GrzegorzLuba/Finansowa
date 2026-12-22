@@ -19,7 +19,7 @@ let walor = null;      // wybrany wpis ze spisu
 let historia = [];     // cała historia wybranego waloru: [[data, kurs], ...]
 let widok = [];        // część historii w wybranym zakresie
 let przebieg = [];     // kursy z ostatniej sesji: [[czas, kurs], ...]; bywa pusty
-let zakres = 5;
+let zakres = 1;            // przy wejściu na stronę: 1 miesiąc
 const pamiec = new Map();
 
 // ---------- formatowanie ----------
@@ -55,6 +55,14 @@ function zmiana(od, doK, dopisek = "") {
   return e;
 }
 
+function zeZnakiem(k, jednostka, m = 2) {
+  const zero = Math.abs(k) < 0.5 / 10 ** m;
+  const e = el("span", { class: zero ? "" : k > 0 ? "wzrost" : "spadek" });
+  if (!zero) e.append(el("span", { class: "strzalka", "aria-hidden": "true" }, k > 0 ? "▲ " : "▼ "));
+  e.append(`${zero ? "" : k > 0 ? "+" : "−"}${liczba(Math.abs(k), m)}${jednostka}`);
+  return e;
+}
+
 // ---------- lista ----------
 function iskra(kursy) {
   const min = Math.min(...kursy), rozstep = Math.max(...kursy) - min || 1;
@@ -73,7 +81,7 @@ function rysujListe() {
       const p = el("button", { type: "button", "data-symbol": w.symbol },
         el("span", { class: "nazwa" }, w.nazwa, el("small", {}, w.aktualne ? (w.symbol === w.nazwa ? "" : w.symbol) : `nieaktualne, z ${dzien(w.data)}`)),
         iskra(w.ostatnie),
-        el("span", { class: "liczby" }, liczba(w.kurs), el("small", {}, zmiana(w.poprzedni, w.kurs))));
+        el("span", { class: "liczby" }, liczba(w.kurs), el("span", { class: "waluta" }, ` ${w.waluta}`), el("small", {}, zmiana(w.poprzedni, w.kurs))));
       p.addEventListener("click", () => {
         location.hash = encodeURIComponent(w.symbol);
         if (matchMedia("(max-width: 860px)").matches) $("szczegoly").scrollIntoView();
@@ -95,7 +103,6 @@ async function wybierz() {
   } catch (e) {
     return komunikat(`Nie udało się wczytać historii: ${w.nazwa}. Odśwież stronę.`);
   }
-  const innyWalor = walor?.symbol !== w.symbol;
   walor = w;
   historia = pamiec.get(w.symbol).notowania;
   przebieg = pamiec.get(w.symbol).dzien || [];
@@ -106,9 +113,6 @@ async function wybierz() {
   $("zmiana").replaceChildren("Zmiana dzienna: ",
     zeZnakiem(w.kurs - w.poprzedni, ` ${w.waluta} (${zmiana(w.poprzedni, w.kurs).lastChild.textContent})`, miejsca(w.kurs)),
     el("small", {}, `Stan na ${dzien(w.data)}, względem poprzedniego notowania`));
-  // Przy samym odświeżeniu kursów nie ruszamy pól, w których ktoś może właśnie pisać.
-  if (innyWalor) pokazPozycje();
-  else pokazWynik();
   pokazZakres();
 }
 
@@ -219,13 +223,8 @@ function rysujWykres() {
     svg("path", { class: "pole", d: `M${x(czasy[0])},${dol}L${punkty.join("L")}L${x(czasy.at(-1))},${dol}Z` }),
     svg("path", { class: "seria", d: `M${punkty.join("L")}` }));
   if (widok === przebieg && walor.poprzedni > min && walor.poprzedni < max) {
-    s.append(svg("line", { x1: 0, x2: szer, y1: y(walor.poprzedni), y2: y(walor.poprzedni), class: "zakup" }),
+    s.append(svg("line", { x1: 0, x2: szer, y1: y(walor.poprzedni), y2: y(walor.poprzedni), class: "odniesienie" }),
       svg("text", { x: szer - 4, y: y(walor.poprzedni) + (y(walor.poprzedni) < 30 ? 16 : -6), "text-anchor": "end" }, "Poprzednie zamknięcie"));
-  }
-  const cenaZakupu = pozycje[walor.symbol]?.cena;
-  if (cenaZakupu > min && cenaZakupu < max) {
-    s.append(svg("line", { x1: 0, x2: szer, y1: y(cenaZakupu), y2: y(cenaZakupu), class: "zakup" }),
-      svg("text", { x: 4, y: y(cenaZakupu) + (y(cenaZakupu) < 30 ? 16 : -6) }, "Twoja średnia cena"));
   }
   const celownik = svg("line", { y1: gora, y2: dol, class: "celownik", visibility: "hidden" });
   const punkt = svg("circle", { r: 5, class: "punkt", cx: x(czasy.at(-1)), cy: y(kursy.at(-1)) });
@@ -297,7 +296,6 @@ function pokazDane(dane) {
   $("pobrano").textContent = `Dane pobrano ${new Date(pobrano).toLocaleString("pl-PL", { dateStyle: "long", timeStyle: "short" })}`;
   pamiec.clear();
   rysujListe();
-  rysujPortfel();
   return wybierz();
 }
 
@@ -326,8 +324,7 @@ const trescPlikow = (cache) => Promise.all(PLIKI_STRONY.map(async (p) => {
 const wczytanaWersja = trescPlikow("force-cache").catch(() => null);
 let ostatnieSprawdzenie = 0;
 async function sprawdzWersje() {
-  const pisze = document.activeElement?.matches("input");
-  if (document.hidden || pisze || Date.now() - ostatnieSprawdzenie < 60 * 1000) return;
+  if (document.hidden || Date.now() - ostatnieSprawdzenie < 60 * 1000) return;
   ostatnieSprawdzenie = Date.now();
   try {
     const stara = await wczytanaWersja, nowa = await trescPlikow("no-cache");
@@ -338,11 +335,10 @@ setInterval(sprawdzWersje, 5 * 60 * 1000);
 document.addEventListener("visibilitychange", sprawdzWersje);
 addEventListener("load", sprawdzWersje);
 
-// Po wczytaniu obu skryptów, bo lista i wykres korzystają z portfel.js.
-addEventListener("DOMContentLoaded", async () => {
+(async () => {
   try {
     pokazDane(await json(DANE + "spis.json"));
   } catch (e) {
     return komunikat("Nie udało się wczytać notowań. Odśwież stronę za chwilę.");
   }
-});
+})();
