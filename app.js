@@ -145,11 +145,11 @@ function pokazDywidendy(dywidendy = []) {
   const ogloszone = dywidendy.filter((d) => !d.wyplata || d.wyplata > dzis);
   const terminy = najblizszeTerminy(walor.planowane || [], dywidendy, dzis);
 
-  // Procent liczymy od kursu zamknięcia z dnia wypłaty (lub ostatniej sesji przed nim), więc później się nie zmienia.
+  // Procent liczymy od kursu zamknięcia z dnia „Kup najpóźniej”, więc później się nie zmienia.
   const kursZDnia = (data) => historia.findLast(([d]) => d <= data)?.[1];
-  const procent = (d) => { const k = kursZDnia(d.wyplata); return k ? d.kwota / k * 100 : 0; };
+  const procent = (d) => { const k = kursZDnia(d.kupno); return k ? d.kwota / k * 100 : 0; };
   $("wyplacone").querySelector("tbody").replaceChildren(...wyplacone.map((d) => {
-    const kurs = kursZDnia(d.wyplata);
+    const kurs = kursZDnia(d.kupno);
     const w = wiersz(dzien(d.wyplata), kwotaD(d), dzien(d.kupno));
     if (kurs) w.children[1].append(el("small", {}, `${liczba(procent(d), 2)}% z ${liczba(kurs)}`));
     return w;
