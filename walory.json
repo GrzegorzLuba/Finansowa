@@ -1,6 +1,6 @@
 [
   { "symbol": "GC=F", "nazwa": "Złoto", "grupa": "Surowce",
-    "opis": "Kontrakt terminowy COMEX, cena za uncję" },
+    "opis": "Kontrakt terminowy COMEX, cena za uncję", "cena_za": "uncja" },
 
   { "symbol": "FWRA.L", "nazwa": "FWRA", "grupa": "ETF",
     "opis": "Invesco FTSE All-World UCITS ETF Acc, giełda w Londynie" },

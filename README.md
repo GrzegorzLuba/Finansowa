@@ -11,6 +11,11 @@ Edytuj `walory.json`. Po zapisaniu na gałęzi `main` strona odświeży się sam
 - **Akcje, ETF, surowce, waluty:** `symbol` z finance.yahoo.com. Spółki z GPW
   mają końcówkę `.WA`, np. `SNT.WA`. Kurs euro to `EURPLN=X`.
 
+## Cena metalu w złotych
+
+Walor z polem `"cena_za": "uncja"` ma na stronie także cenę w PLN za uncję i za
+gram, liczoną po kursie waluty z listy walorów.
+
 ## Dywidendy
 
 Kwoty i dni odcięcia pobierają się same dla walorów, które mają w `walory.json`

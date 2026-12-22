@@ -63,6 +63,18 @@ function zeZnakiem(k, jednostka, m = 2) {
   return e;
 }
 
+const GRAMY_W_UNCJI = 31.1034768;   // uncja trojańska
+/** Metale (w walory.json: "cena_za": "uncja") mają też cenę w złotych za uncję i za gram. */
+function pokazCeneWZlotych(w) {
+  const waluta = spis.find((x) => x.symbol === `${w.waluta}PLN=X`);
+  $("w-zlotych").hidden = w.cena_za !== "uncja" || !waluta;
+  if ($("w-zlotych").hidden) return;
+  const uncja = w.kurs * waluta.kurs;
+  $("w-zlotych").replaceChildren(
+    el("span", {}, `${liczba(uncja, 2)} PLN za uncję`), ", ", el("span", {}, `${liczba(uncja / GRAMY_W_UNCJI, 2)} PLN za gram`),
+    el("small", {}, `Po kursie ${liczba(waluta.kurs)} PLN za 1 ${w.waluta}`));
+}
+
 /** Na przykład: ▲ +0,40 PLN (+0,12%) */
 const zmianaKwotowa = (od, doKursu, waluta) =>
   zeZnakiem(doKursu - od, ` ${waluta} (${zmiana(od, doKursu).lastChild.textContent})`, miejsca(doKursu));
@@ -114,6 +126,7 @@ async function wybierz() {
   $("nazwa").textContent = w.nazwa;
   $("symbol").textContent = [w.symbol !== w.nazwa && w.symbol, w.opis].filter(Boolean).join(" · ");
   $("kurs").replaceChildren(liczba(w.kurs), " ", el("span", {}, w.waluta));
+  pokazCeneWZlotych(w);
   $("zmiana").replaceChildren("Zmiana dzienna: ",
     zmianaKwotowa(w.poprzedni, w.kurs, w.waluta),
     el("small", {}, `Stan na ${dzien(w.data)}, względem poprzedniego notowania`));

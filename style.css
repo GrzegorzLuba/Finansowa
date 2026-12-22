@@ -54,6 +54,9 @@ h2 { font-size: 20px; line-height: 1.25; }
 #symbol { color: var(--tekst-2); font-size: 14px; }
 #kurs { margin-top: 10px; font-size: 38px; font-weight: 600; line-height: 1.15; }
 #kurs span { font-size: 18px; font-weight: 400; color: var(--tekst-2); }
+#w-zlotych { margin: 2px 0 8px; font-size: 18px; }
+#w-zlotych span { white-space: nowrap; }
+#w-zlotych small { display: block; font-size: 14px; color: var(--tekst-2); }
 #zakresy { display: flex; flex-wrap: wrap; gap: 4px; margin: 18px 0 10px; }
 #zakresy button { padding: 6px 12px; border: 1px solid var(--linia); border-radius: 6px; background: none; font-size: 14px; }
 #zakresy button[aria-pressed="true"] { background: var(--wybor); border-color: var(--seria); }
