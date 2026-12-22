@@ -145,14 +145,21 @@ function pokazDywidendy(dywidendy = []) {
   const ogloszone = dywidendy.filter((d) => !d.wyplata || d.wyplata > dzis);
   const terminy = najblizszeTerminy(walor.planowane || [], dywidendy, dzis);
 
-  $("wyplacone").querySelector("tbody").replaceChildren(
-    ...wyplacone.map((d) => wiersz(dzien(d.wyplata), kwotaD(d), dzien(d.kupno))));
-  const suma = (lista) => lista.reduce((s, d) => s + d.kwota, 0);
-  // Stopa roczna: tylko wypłaty z ostatnich 12 miesięcy, żeby nie rosła wraz z długością listy.
+  // Procent liczymy od kursu zamknięcia z dnia wypłaty (lub ostatniej sesji przed nim), więc później się nie zmienia.
+  const kursZDnia = (data) => historia.findLast(([d]) => d <= data)?.[1];
+  const procent = (d) => { const k = kursZDnia(d.wyplata); return k ? d.kwota / k * 100 : 0; };
+  $("wyplacone").querySelector("tbody").replaceChildren(...wyplacone.map((d) => {
+    const kurs = kursZDnia(d.wyplata);
+    const w = wiersz(dzien(d.wyplata), kwotaD(d), dzien(d.kupno));
+    if (kurs) w.children[1].append(el("small", {}, `${liczba(procent(d), 2)}% z ${liczba(kurs)}`));
+    return w;
+  }));
+  // Tylko 12 miesięcy, żeby wynik był stopą roczną i nie rósł wraz z długością listy.
   const rokTemu = `${Number(dzis.slice(0, 4)) - 1}${dzis.slice(4)}`;
-  const stopa = suma(wyplacone.filter((d) => d.wyplata > rokTemu)) / walor.kurs * 100;
+  const suma = (lista, pole) => lista.reduce((s, d) => s + pole(d), 0);
   $("wyplacone").querySelector("tfoot").replaceChildren(
-    wiersz("Razem", kwotaD({ kwota: suma(wyplacone) }), ""), wiersz("Stopa dywidendy", `${liczba(stopa, 2)}%`, ""));
+    wiersz("Razem", kwotaD({ kwota: suma(wyplacone, (d) => d.kwota) }), ""),
+    wiersz("Razem z 12 miesięcy", `${liczba(suma(wyplacone.filter((d) => d.wyplata > rokTemu), procent), 2)}%`, ""));
   $("planowane").querySelector("tbody").replaceChildren(
     ...ogloszone.map((d) => wiersz(d.wyplata ? dzien(d.wyplata) : "jeszcze nieznany", kwotaD(d), dzien(d.kupno))),
     ...terminy.map((t) => wiersz(`ok. ${dzien(t)}`, "nieogłoszona", "nieogłoszony")));
