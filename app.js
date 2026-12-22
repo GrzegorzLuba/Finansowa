@@ -316,7 +316,8 @@ document.addEventListener("visibilitychange", odswiezWTle);
  * Przeglądarka może pokazać starą kopię strony. Porównujemy więc wczytane pliki
  * z tymi na serwerze i gdy jest nowsza wersja, wczytujemy stronę ponownie.
  */
-const PLIKI_STRONY = [location.pathname, "style.css", "app.js", "portfel.js"];
+const PLIKI_STRONY = [location.href.split("#")[0],
+  ...[...document.querySelectorAll("script[src], link[rel=stylesheet]")].map((e) => e.src || e.href)];
 const trescPlikow = (cache) => Promise.all(PLIKI_STRONY.map(async (p) => {
   const odp = await fetch(p, { cache });
   if (!odp.ok) throw new Error(`${p}: ${odp.status}`);
