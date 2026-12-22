@@ -1,7 +1,7 @@
 # Notowania
 
 Strona z cenami i wykresami wybranych walorów. GitHub Actions pobiera dane
-pięć razy w dni robocze i publikuje stronę na GitHub Pages.
+co pół godziny w dni robocze i publikuje stronę na GitHub Pages.
 
 ## Zmiana listy walorów
 
@@ -18,6 +18,13 @@ Edytuj `walory.json`. Po zapisaniu na gałęzi `main` strona odświeży się sam
 Średnią cenę zakupu, ilość i kurs waluty wpisuje się na stronie, przy wybranym
 walorze. Te dane zostają w przeglądarce i nie trafiają do repozytorium.
 Do przeliczenia waluty na złote potrzebna jest jej para na liście walorów, np. `USDPLN=X`.
+
+## Przycisk „Odśwież dane”
+
+Uruchamia workflow „Aktualizacja notowań” i po zakończeniu czyta nowe dane prosto
+z repozytorium. Potrzebuje klucza GitHub (fine-grained token) z dostępem tylko do
+tego repozytorium i uprawnieniem Actions: Read and write. Klucz wpisuje się na
+stronie i zostaje w przeglądarce. Nie zapisuj go w repozytorium.
 
 ## Publikacja
 

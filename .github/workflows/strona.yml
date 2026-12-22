@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Dni robocze, godziny UTC (w Polsce +1 zimą, +2 latem)
-    - cron: "23 8,11,14,16,21 * * 1-5"
+    # Dni robocze co pół godziny, godziny UTC (w Polsce +1 zimą, +2 latem)
+    - cron: "13,43 7-21 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+          cache: pip
       - run: pip install -r requirements.txt
       - run: python pobierz.py
       - name: Zapis danych w repozytorium

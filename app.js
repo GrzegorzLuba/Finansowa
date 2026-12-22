@@ -55,6 +55,7 @@ function iskra(kursy) {
   return s;
 }
 function rysujListe() {
+  $("lista").replaceChildren();
   const grupy = Map.groupBy ? Map.groupBy(spis, (w) => w.grupa) : spis.reduce(
     (m, w) => m.set(w.grupa, [...(m.get(w.grupa) || []), w]), new Map());
   for (const [grupa, walory] of grupy) {
@@ -223,8 +224,9 @@ function rysujWykres() {
 }
 
 // ---------- start ----------
+let pobierzPlik = (adres) => fetch(adres, { cache: "no-cache" });   // odswiez.js podmienia źródło na repozytorium
 async function json(adres) {
-  const odp = await fetch(adres, { cache: "no-cache" });
+  const odp = await pobierzPlik(adres);
   if (!odp.ok) throw new Error(`${adres}: ${odp.status}`);
   return odp.json();
 }
@@ -253,16 +255,22 @@ $("tabela").addEventListener("toggle", () => $("tabela").open && rysujTabele());
 new ResizeObserver(() => walor && rysujWykres()).observe($("wykres"));
 addEventListener("hashchange", wybierz);
 
+let pobrano = "";
+function pokazDane(dane) {
+  spis = dane.walory;
+  pobrano = dane.pobrano;
+  $("pobrano").textContent = `Dane pobrano ${new Date(pobrano).toLocaleString("pl-PL", { dateStyle: "long", timeStyle: "short" })}`;
+  pamiec.clear();
+  rysujListe();
+  rysujPortfel();
+  return wybierz();
+}
+
 // Po wczytaniu obu skryptów, bo lista i wykres korzystają z portfel.js.
 addEventListener("DOMContentLoaded", async () => {
   try {
-    const dane = await json("data/spis.json");
-    spis = dane.walory;
-    $("pobrano").textContent = `Dane pobrano ${new Date(dane.pobrano).toLocaleString("pl-PL", { dateStyle: "long", timeStyle: "short" })}`;
+    pokazDane(await json("data/spis.json"));
   } catch (e) {
     return komunikat("Nie udało się wczytać notowań. Odśwież stronę za chwilę.");
   }
-  rysujListe();
-  rysujPortfel();
-  wybierz();
 });
