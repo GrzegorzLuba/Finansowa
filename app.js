@@ -120,8 +120,7 @@ async function wybierz() {
   $("kurs").replaceChildren(liczba(w.kurs), " ", el("span", {}, w.waluta));
   pokazCeneWZlotych(w);
   $("zmiana").replaceChildren("Zmiana dzienna: ",
-    zmianaKwotowa(w.poprzedni, w.kurs, w.waluta),
-    el("small", {}, `Stan na ${dzien(w.data)}, względem poprzedniego notowania`));
+    zmianaKwotowa(w.poprzedni, w.kurs, w.waluta));
   pokazDywidendy(pamiec.get(w.symbol).dywidendy);
   pokazZakres();
 }
