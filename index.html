@@ -10,27 +10,8 @@
 <body>
 <header>
   <h1>Notowania</h1>
-  <div id="stan">
-    <p id="pobrano"></p>
-    <button type="button" id="odswiez">Odśwież dane</button>
-  </div>
+  <p id="pobrano"></p>
 </header>
-<p id="odswiez-stan" role="status" hidden></p>
-<form id="klucz" hidden>
-  <h2>Pobieranie kursów na żądanie</h2>
-  <p>Przycisk uruchamia pobieranie na Twoim GitHubie, więc potrzebuje klucza. Wystarczy wkleić go raz na każdym urządzeniu.</p>
-  <ol>
-    <li>Otwórz <a href="https://github.com/settings/personal-access-tokens/new?name=Notowania&amp;actions=write" target="_blank" rel="noopener">tworzenie klucza na GitHubie</a>.</li>
-    <li>W „Repository access” wybierz „Only select repositories” i zaznacz Finansowa.</li>
-    <li>W „Permissions” ma być tylko „Actions: Read and write” (oraz dodane automatycznie „Metadata”).</li>
-    <li>Kliknij „Generate token”, skopiuj klucz i wklej go tutaj.</li>
-  </ol>
-  <label for="klucz-pole">Klucz z GitHuba</label>
-  <input id="klucz-pole" type="password" autocomplete="off" spellcheck="false">
-  <p class="uwaga">Klucz zostaje w tej przeglądarce i jest wysyłany tylko do GitHuba. Nie wklejaj go na wspólnym komputerze.</p>
-  <button type="submit">Zapisz i pobierz kursy</button>
-  <button type="button" id="klucz-zamknij">Nie teraz</button>
-</form>
 <p id="komunikat" role="status" hidden></p>
 <section id="portfel" aria-labelledby="portfel-tytul" hidden>
   <h2 id="portfel-tytul">Mój portfel w złotych</h2>
@@ -75,6 +56,5 @@
 <footer>Kursy: Yahoo Finance, opóźnione, bez uwzględnienia dywidend. Wartość obligacji EDO jest wyliczona z ich oprocentowania. Zysk nie obejmuje podatku, prowizji ani dywidend. To nie jest porada inwestycyjna.</footer>
 <script src="app.js"></script>
 <script src="portfel.js"></script>
-<script src="odswiez.js"></script>
 </body>
 </html>

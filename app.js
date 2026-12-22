@@ -1,6 +1,9 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+// Dane są na osobnej gałęzi, żeby ich zapis nie wymagał publikowania strony od nowa.
+const DANE = location.hostname === "localhost"
+  ? "data/" : "https://raw.githubusercontent.com/GrzegorzLuba/Finansowa/dane/data/";
 const ZAKRESY = [
   ["1 mies.", (d) => d.setUTCMonth(d.getUTCMonth() - 1)],
   ["3 mies.", (d) => d.setUTCMonth(d.getUTCMonth() - 3)],
@@ -82,12 +85,16 @@ async function wybierz() {
     p.toggleAttribute("aria-current", p.dataset.symbol === w.symbol);
   }
   try {
-    if (!pamiec.has(w.symbol)) pamiec.set(w.symbol, (await json(`data/${w.plik}`)).notowania);
+    if (!pamiec.has(w.symbol)) pamiec.set(w.symbol, (await json(DANE + w.plik)).notowania);
   } catch (e) {
     return komunikat(`Nie udało się wczytać historii: ${w.nazwa}. Odśwież stronę.`);
   }
+  const innyWalor = walor?.symbol !== w.symbol;
   walor = w;
   historia = pamiec.get(w.symbol);
+  // Plik z historią może być o kilka minut starszy niż spis, więc ostatni punkt bierzemy ze spisu.
+  if (historia.at(-1)[0] === w.data) historia.at(-1)[1] = w.kurs;
+  else if (historia.at(-1)[0] < w.data) historia.push([w.data, w.kurs]);
   $("szczegoly").hidden = false;
   $("nazwa").textContent = w.nazwa;
   $("symbol").textContent = [w.symbol !== w.nazwa && w.symbol, w.opis].filter(Boolean).join(" · ");
@@ -95,7 +102,9 @@ async function wybierz() {
   $("zmiana").replaceChildren("Zmiana dzienna: ",
     zeZnakiem(w.kurs - w.poprzedni, ` ${w.waluta} (${zmiana(w.poprzedni, w.kurs).lastChild.textContent})`, miejsca(w.kurs)),
     el("small", {}, `Stan na ${dzien(w.data)}, względem poprzedniego notowania`));
-  pokazPozycje();
+  // Przy samym odświeżeniu kursów nie ruszamy pól, w których ktoś może właśnie pisać.
+  if (innyWalor) pokazPozycje();
+  else pokazWynik();
   pokazZakres();
 }
 
@@ -224,9 +233,8 @@ function rysujWykres() {
 }
 
 // ---------- start ----------
-let pobierzPlik = (adres) => fetch(adres, { cache: "no-cache" });   // odswiez.js podmienia źródło na repozytorium
 async function json(adres) {
-  const odp = await pobierzPlik(adres);
+  const odp = await fetch(adres, { cache: "no-cache" });
   if (!odp.ok) throw new Error(`${adres}: ${odp.status}`);
   return odp.json();
 }
@@ -266,10 +274,21 @@ function pokazDane(dane) {
   return wybierz();
 }
 
+/** Otwarta strona sama sprawdza, czy są nowsze kursy. */
+async function odswiezWTle() {
+  if (document.hidden || !pobrano) return;
+  try {
+    const dane = await json(DANE + "spis.json");
+    if (Date.parse(dane.pobrano) > Date.parse(pobrano)) await pokazDane(dane);
+  } catch { /* brak sieci: zostają obecne dane, następna próba za chwilę */ }
+}
+setInterval(odswiezWTle, 60 * 1000);
+document.addEventListener("visibilitychange", odswiezWTle);
+
 // Po wczytaniu obu skryptów, bo lista i wykres korzystają z portfel.js.
 addEventListener("DOMContentLoaded", async () => {
   try {
-    pokazDane(await json("data/spis.json"));
+    pokazDane(await json(DANE + "spis.json"));
   } catch (e) {
     return komunikat("Nie udało się wczytać notowań. Odśwież stronę za chwilę.");
   }

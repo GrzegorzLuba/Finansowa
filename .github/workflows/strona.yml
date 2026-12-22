@@ -4,12 +4,13 @@ on:
   push:
     branches: [main]
   schedule:
-    # Dni robocze co pół godziny, godziny UTC (w Polsce +1 zimą, +2 latem)
-    - cron: "13,43 7-21 * * 1-5"
+    # Dni robocze co 5 minut, godziny UTC (w Polsce +1 zimą, +2 latem)
+    - cron: "2-57/5 7-21 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: notowania
@@ -28,11 +29,27 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Poprzednie dane, na wypadek gdyby któryś walor się nie pobrał
+        run: git fetch --depth 1 origin dane && git archive FETCH_HEAD data | tar x
+        continue-on-error: true
       - run: python pobierz.py
-      - name: Zapis danych w repozytorium
+      - name: Zapis danych na gałęzi dane
+        # Zawsze jeden commit bez historii: repozytorium nie rośnie, a Pages nie buduje strony od nowa.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet || git commit -m "Aktualizacja notowań"
-          git push
+          git checkout --orphan dane-nowe
+          git rm -rq --cached .
+          git add -f data
+          git commit -qm "Aktualizacja notowań"
+          git push -f origin HEAD:dane
+      - name: Podtrzymanie harmonogramu
+        # GitHub wyłącza harmonogram po 60 dniach bez zmian w repozytorium. Raz w tygodniu włączamy go ponownie.
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%u%H)" = "107" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/strona.yml/enable"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        continue-on-error: true

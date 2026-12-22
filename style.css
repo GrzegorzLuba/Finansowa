@@ -27,15 +27,6 @@ header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; j
 h1 { font-size: 24px; }
 #pobrano, footer { color: var(--tekst-2); font-size: 14px; }
 footer { margin-top: 20px; }
-#stan { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-#odswiez, #klucz button { padding: 8px 14px; border: 1px solid var(--seria); border-radius: 6px; background: var(--karta); }
-#odswiez:disabled { opacity: .6; cursor: default; }
-#odswiez-stan { margin-bottom: 14px; }
-#klucz { max-width: 640px; padding: 16px 20px; margin-bottom: 16px; background: var(--karta); border-radius: 10px; }
-#klucz ol { margin: 10px 0; padding-left: 22px; }
-#klucz a { color: var(--seria); }
-#klucz input { display: block; width: 100%; margin: 4px 0 6px; padding: 9px 10px; font: inherit; color: var(--tekst); background: var(--karta); border: 1px solid var(--tekst-2); border-radius: 6px; }
-#klucz .uwaga { color: var(--tekst-2); font-size: 14px; margin-bottom: 12px; }
 #komunikat { padding: 10px 14px; margin-bottom: 16px; border: 1px solid var(--linia); border-radius: 8px; background: var(--karta); }
 
 main { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 16px; align-items: start; }
