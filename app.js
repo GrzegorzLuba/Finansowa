@@ -154,12 +154,11 @@ function pokazDywidendy(dywidendy = []) {
     if (kurs) w.children[1].append(el("small", {}, `${liczba(procent(d), 2)}% z ${liczba(kurs)}`));
     return w;
   }));
-  // Tylko 12 miesięcy, żeby wynik był stopą roczną i nie rósł wraz z długością listy.
   const rokTemu = `${Number(dzis.slice(0, 4)) - 1}${dzis.slice(4)}`;
   const suma = (lista, pole) => lista.reduce((s, d) => s + pole(d), 0);
+  const zwrot = (nazwa, lista) => wiersz(nazwa, kwotaD({ kwota: suma(lista, (d) => d.kwota) }), `${liczba(suma(lista, procent), 2)}%`);
   $("wyplacone").querySelector("tfoot").replaceChildren(
-    wiersz("Razem", kwotaD({ kwota: suma(wyplacone, (d) => d.kwota) }), ""),
-    wiersz("Rocznie", `${liczba(suma(wyplacone.filter((d) => d.wyplata > rokTemu), procent), 2)}%`, ""));
+    zwrot("Rocznie", wyplacone.filter((d) => d.wyplata > rokTemu)), zwrot("Całkowicie", wyplacone));
   $("planowane").querySelector("tbody").replaceChildren(
     ...ogloszone.map((d) => wiersz(d.wyplata ? dzien(d.wyplata) : "jeszcze nieznany", kwotaD(d), dzien(d.kupno))),
     ...terminy.map((t) => wiersz(`ok. ${dzien(t)}`, "nieogłoszona", "nieogłoszony")));
@@ -189,14 +188,6 @@ function pokazZakres() {
     pozycja(`Zmiana od ${od}`, zmianaKwotowa(start, koniec, walor.waluta)),
     pozycja(`Najniżej, ${chwila(min[0])}`, kwota(min[1], walor.waluta)),
     pozycja(`Najwyżej, ${chwila(max[0])}`, kwota(max[1], walor.waluta)));
-  const dywidendy = pamiec.get(walor.symbol).dywidendy;
-  if (dywidendy) {
-    // Kto kupił po kursie z początku zakresu, dostaje dywidendy z odcięciem prawa po tym dniu.
-    const odDnia = wybrany === 0 ? historia.at(-2)[0] : widok[0][0];
-    const suma = dywidendy.filter((d) => d.odciecie > odDnia).reduce((s, d) => s + d.kwota, 0);
-    const opis = suma ? `Całkowity zwrot, w tym dywidendy ${liczba(suma, 2)} ${walor.waluta}` : "Całkowity zwrot, bez dywidend w tym okresie";
-    $("podsumowanie").children[0].after(pozycja(opis, zmianaKwotowa(start, koniec + suma, walor.waluta)));
-  }
   if (wybrany === 0) $("podsumowanie").prepend(pozycja("Sesja", dzien(widok.at(-1)[0])));
   rysujWykres();
 }
