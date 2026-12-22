@@ -91,7 +91,10 @@ async function wybierz() {
   $("nazwa").textContent = w.nazwa;
   $("symbol").textContent = [w.symbol !== w.nazwa && w.symbol, w.opis].filter(Boolean).join(" · ");
   $("kurs").replaceChildren(liczba(w.kurs), " ", el("span", {}, w.waluta));
-  $("zmiana").replaceChildren(zmiana(w.poprzedni, w.kurs), ` od poprzedniego notowania, stan na ${dzien(w.data)}`);
+  $("zmiana").replaceChildren("Zmiana dzienna: ",
+    zeZnakiem(w.kurs - w.poprzedni, ` ${w.waluta} (${zmiana(w.poprzedni, w.kurs).lastChild.textContent})`, miejsca(w.kurs)),
+    el("small", {}, `Stan na ${dzien(w.data)}, względem poprzedniego notowania`));
+  pokazPozycje();
   pokazZakres();
 }
 
@@ -179,6 +182,11 @@ function rysujWykres() {
     koniec = x(t);
     s.append(svg("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, dzien(t, opcje)));
   }
+  const cenaZakupu = pozycje[walor.symbol]?.cena;
+  if (cenaZakupu > min && cenaZakupu < max) {
+    s.append(svg("line", { x1: 0, x2: szer, y1: y(cenaZakupu), y2: y(cenaZakupu), class: "zakup" }),
+      svg("text", { x: 4, y: y(cenaZakupu) + (y(cenaZakupu) < 30 ? 16 : -6) }, "Twoja średnia cena"));
+  }
   const punkty = kursy.map((k, i) => `${x(czasy[i]).toFixed(1)},${y(k).toFixed(1)}`);
   s.append(
     svg("path", { class: "pole", d: `M${x(czasy[0])},${dol}L${punkty.join("L")}L${x(czasy.at(-1))},${dol}Z` }),
@@ -245,7 +253,8 @@ $("tabela").addEventListener("toggle", () => $("tabela").open && rysujTabele());
 new ResizeObserver(() => walor && rysujWykres()).observe($("wykres"));
 addEventListener("hashchange", wybierz);
 
-(async () => {
+// Po wczytaniu obu skryptów, bo lista i wykres korzystają z portfel.js.
+addEventListener("DOMContentLoaded", async () => {
   try {
     const dane = await json("data/spis.json");
     spis = dane.walory;
@@ -254,5 +263,6 @@ addEventListener("hashchange", wybierz);
     return komunikat("Nie udało się wczytać notowań. Odśwież stronę za chwilę.");
   }
   rysujListe();
+  rysujPortfel();
   wybierz();
-})();
+});

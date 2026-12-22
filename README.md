@@ -13,6 +13,12 @@ Edytuj `walory.json`. Po zapisaniu na gałęzi `main` strona odświeży się sam
   w procentach dla kolejnych lat. Co roku, w rocznicę zakupu, dopisz nową stawkę
   (inflacja + marża). Bez niej strona oznaczy obligację jako nieaktualną.
 
+## Zysk z inwestycji
+
+Średnią cenę zakupu, ilość i kurs waluty wpisuje się na stronie, przy wybranym
+walorze. Te dane zostają w przeglądarce i nie trafiają do repozytorium.
+Do przeliczenia waluty na złote potrzebna jest jej para na liście walorów, np. `USDPLN=X`.
+
 ## Publikacja
 
 Settings → Pages → Source: **Deploy from a branch**, gałąź `main`, folder `/ (root)`.

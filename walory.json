@@ -10,6 +10,10 @@
   { "symbol": "SNT.WA", "nazwa": "Synektik", "grupa": "Akcje",
     "opis": "GPW" },
 
+  { "symbol": "USDPLN=X", "nazwa": "Dolar", "grupa": "Waluty", "opis": "Cena 1 USD w złotych" },
+  { "symbol": "EURPLN=X", "nazwa": "Euro", "grupa": "Waluty", "opis": "Cena 1 EUR w złotych" },
+  { "symbol": "GBPPLN=X", "nazwa": "Funt", "grupa": "Waluty", "opis": "Cena 1 GBP w złotych" },
+
   { "symbol": "EDO1235", "nazwa": "EDO1235", "grupa": "Obligacje skarbowe",
     "zakup": "2025-12-01", "oprocentowanie": [5.60, 5.50] },
   { "symbol": "EDO1236", "nazwa": "EDO1236", "grupa": "Obligacje skarbowe",

@@ -13,6 +13,15 @@
   <p id="pobrano"></p>
 </header>
 <p id="komunikat" role="status" hidden></p>
+<section id="portfel" aria-labelledby="portfel-tytul" hidden>
+  <h2 id="portfel-tytul">Mój portfel w złotych</h2>
+  <dl id="portfel-suma"></dl>
+  <div class="przewijanie"><table>
+    <thead><tr><th scope="col">Walor</th><th scope="col">Wartość</th><th scope="col">Zmiana dzienna</th><th scope="col">Zysk</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p id="portfel-uwaga"></p>
+</section>
 <main>
   <nav id="lista" aria-label="Walory"></nav>
   <section id="szczegoly" aria-live="off" hidden>
@@ -23,6 +32,18 @@
     <div id="zakresy" role="group" aria-label="Zakres wykresu"></div>
     <div id="wykres" tabindex="0" role="img"></div>
     <dl id="podsumowanie"></dl>
+    <form id="pozycja" autocomplete="off">
+      <h3>Moja pozycja</h3>
+      <div class="pola">
+        <label for="cena"><span id="cena-opis"></span><input id="cena" inputmode="decimal"></label>
+        <label for="ilosc"><span>Ilość</span><input id="ilosc" inputmode="decimal"></label>
+        <label for="kurs-zakupu" id="kurs-zakupu-pole"><span id="kurs-zakupu-opis"></span><input id="kurs-zakupu" inputmode="decimal"></label>
+      </div>
+      <p id="blad" role="alert" hidden></p>
+      <dl id="wynik" aria-live="polite"></dl>
+      <p id="podpowiedz"></p>
+      <button type="button" id="usun" hidden>Usuń moją pozycję</button>
+    </form>
     <details id="tabela">
       <summary>Notowania w tabeli</summary>
       <div class="przewijanie"><table>
@@ -32,7 +53,8 @@
     </details>
   </section>
 </main>
-<footer>Kursy: Yahoo Finance, opóźnione, bez uwzględnienia dywidend. Wartość obligacji EDO jest wyliczona z ich oprocentowania. To nie jest porada inwestycyjna.</footer>
+<footer>Kursy: Yahoo Finance, opóźnione, bez uwzględnienia dywidend. Wartość obligacji EDO jest wyliczona z ich oprocentowania. Zysk nie obejmuje podatku, prowizji ani dywidend. To nie jest porada inwestycyjna.</footer>
 <script src="app.js"></script>
+<script src="portfel.js"></script>
 </body>
 </html>

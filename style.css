@@ -75,6 +75,26 @@ h2 { font-size: 20px; line-height: 1.25; }
 #podsumowanie { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 14px; }
 dt { color: var(--tekst-2); font-size: 14px; }
 dd { font-weight: 600; }
+.zakup { stroke: var(--tekst-2); stroke-dasharray: 5 4; }
+
+#portfel { background: var(--karta); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+#portfel-suma, #wynik { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 12px; }
+#portfel-suma dd { font-size: 24px; line-height: 1.25; }
+#portfel td small { display: block; font-size: 13px; }
+#zmiana small { display: block; font-size: 14px; color: var(--tekst-2); }
+.wzrost, .spadek { white-space: nowrap; }
+#portfel-uwaga, #podpowiedz { color: var(--tekst-2); font-size: 14px; margin-top: 8px; }
+#pozycja { margin-top: 18px; border-top: 1px solid var(--linia); padding-top: 14px; }
+#pozycja h3 { margin: 0 0 8px; font-size: 17px; }
+.pola { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; }
+.pola label { display: flex; flex-direction: column; justify-content: flex-end; font-size: 14px; color: var(--tekst-2); }
+.pola input {
+  width: 100%; margin-top: 4px; padding: 9px 10px; font: inherit; font-size: 16px; color: var(--tekst);
+  background: var(--karta); border: 1px solid var(--tekst-2); border-radius: 6px;
+}
+.pola input[aria-invalid="true"] { border-color: var(--spadek); }
+#blad { margin-top: 8px; }
+#usun { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--linia); border-radius: 6px; background: none; font-size: 14px; }
 details { margin-top: 18px; border-top: 1px solid var(--linia); padding-top: 12px; }
 summary { cursor: pointer; }
 .przewijanie { max-height: 320px; overflow: auto; margin-top: 8px; }
@@ -86,7 +106,11 @@ th:first-child, td:first-child { text-align: left; }
 @media (max-width: 860px) {
   body { padding: 16px 12px 24px; }
   main { grid-template-columns: minmax(0, 1fr); }
-  #szczegoly { order: -1; padding: 16px 14px; }
+  #szczegoly { order: -1; }
+  #szczegoly, #portfel { padding: 16px 14px; }
+  #portfel th, #portfel td { padding: 6px 2px; font-size: 13px; }
+  #portfel-suma { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #portfel-suma dd { font-size: 17px; }
   #wykres { height: 260px; }
   #zakresy { display: grid; grid-template-columns: repeat(3, 1fr); }
   #zakresy button { padding: 10px 8px; }
