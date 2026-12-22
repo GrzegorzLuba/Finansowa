@@ -6,7 +6,7 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yfinance as yf
@@ -15,11 +15,28 @@ KATALOG = Path(__file__).parent
 DANE = KATALOG / "data"
 OKRES = "5y"
 PROBY = 3
+CZAS = "%Y%m%d%H%M%S"
+# Serwer z danymi pamięta pliki przez 5 minut, więc starsze wersje zostają jeszcze przez chwilę.
+TRZYMAJ = timedelta(minutes=20)
 
 
-def nazwa_pliku(symbol):
-    """^GSPC -> _GSPC.json; tylko znaki bezpieczne w adresie strony."""
-    return re.sub(r"[^A-Za-z0-9.-]", "_", symbol) + ".json"
+def nazwa_pliku(symbol, teraz):
+    """^GSPC -> _GSPC-20261222204500.json. Każde pobranie ma nową nazwę, więc nikt nie dostanie starej kopii."""
+    return re.sub(r"[^A-Za-z0-9.]", "_", symbol) + f"-{teraz.strftime(CZAS)}.json"
+
+
+def przeterminowany(plik, teraz):
+    znacznik = re.search(r"-(\d{14})\.json$", plik.name)
+    return not znacznik or datetime.strptime(znacznik[1], CZAS).replace(tzinfo=timezone.utc) < teraz - TRZYMAJ
+
+
+def poprzednie_pliki():
+    """{symbol: plik} z poprzedniego pobrania."""
+    try:
+        spis = json.loads((DANE / "spis.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {w["symbol"]: DANE / w["plik"] for w in spis["walory"] if (DANE / w["plik"]).exists()}
 
 
 def pobierz(symbol):
@@ -58,12 +75,15 @@ def zapisz(sciezka, pola, klucz, wiersze):
 def main():
     walory = json.loads((KATALOG / "walory.json").read_text(encoding="utf-8"))
     DANE.mkdir(exist_ok=True)
+    teraz = datetime.now(timezone.utc)
+    poprzednie = poprzednie_pliki()
     spis, udane = [], 0
 
     for w in walory:
-        plik = DANE / nazwa_pliku(w["symbol"])
+        plik = DANE / nazwa_pliku(w["symbol"], teraz)
+        stary_plik = poprzednie.get(w["symbol"])
         aktualne = True
-        stare = json.loads(plik.read_text(encoding="utf-8")) if plik.exists() else {}
+        stare = json.loads(stary_plik.read_text(encoding="utf-8")) if stary_plik else {}
         przebieg = []  # kursy z ostatniej sesji
         try:
             waluta, notowania = pobierz(w["symbol"])
@@ -79,7 +99,8 @@ def main():
                 print(f"POMINIĘTO {w['symbol']}: brak danych", file=sys.stderr)
                 continue
             # Zostają poprzednie dane, a strona oznaczy je jako nieaktualne.
-            waluta, notowania, aktualne = stare["waluta"], stare["notowania"], False
+            plik, aktualne = stary_plik, False
+            waluta, notowania = stare["waluta"], stare["notowania"]
         spis.append({**w, "plik": plik.name, "waluta": waluta, "aktualne": aktualne,
                      "data": notowania[-1][0], "kurs": notowania[-1][1],
                      "poprzedni": notowania[-2][1], "ostatnie": [k for _, k in notowania[-30:]]})
@@ -90,10 +111,10 @@ def main():
 
     uzywane = {s["plik"] for s in spis} | {"spis.json"}
     for plik in DANE.glob("*.json"):
-        if plik.name not in uzywane:
+        if plik.name not in uzywane and przeterminowany(plik, teraz):
             plik.unlink()
     zapisz(DANE / "spis.json",
-           {"pobrano": datetime.now(timezone.utc).isoformat(timespec="seconds")}, "walory", spis)
+           {"pobrano": teraz.isoformat(timespec="seconds")}, "walory", spis)
 
 
 if __name__ == "__main__":

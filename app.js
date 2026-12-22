@@ -99,9 +99,6 @@ async function wybierz() {
   walor = w;
   historia = pamiec.get(w.symbol).notowania;
   przebieg = pamiec.get(w.symbol).dzien || [];
-  // Plik z historią może być o kilka minut starszy niż spis, więc ostatni punkt bierzemy ze spisu.
-  if (historia.at(-1)[0] === w.data) historia.at(-1)[1] = w.kurs;
-  else if (historia.at(-1)[0] < w.data) historia.push([w.data, w.kurs]);
   $("szczegoly").hidden = false;
   $("nazwa").textContent = w.nazwa;
   $("symbol").textContent = [w.symbol !== w.nazwa && w.symbol, w.opis].filter(Boolean).join(" · ");
@@ -313,6 +310,31 @@ async function odswiezWTle() {
 }
 setInterval(odswiezWTle, 60 * 1000);
 document.addEventListener("visibilitychange", odswiezWTle);
+
+/**
+ * Przeglądarka może pokazać starą kopię strony. Porównujemy więc wczytane pliki
+ * z tymi na serwerze i gdy jest nowsza wersja, wczytujemy stronę ponownie.
+ */
+const PLIKI_STRONY = [location.pathname, "style.css", "app.js", "portfel.js"];
+const trescPlikow = (cache) => Promise.all(PLIKI_STRONY.map(async (p) => {
+  const odp = await fetch(p, { cache });
+  if (!odp.ok) throw new Error(`${p}: ${odp.status}`);
+  return odp.text();
+}));
+const wczytanaWersja = trescPlikow("force-cache").catch(() => null);
+let ostatnieSprawdzenie = 0;
+async function sprawdzWersje() {
+  const pisze = document.activeElement?.matches("input");
+  if (document.hidden || pisze || Date.now() - ostatnieSprawdzenie < 60 * 1000) return;
+  ostatnieSprawdzenie = Date.now();
+  try {
+    const stara = await wczytanaWersja, nowa = await trescPlikow("no-cache");
+    if (stara && nowa.some((tresc, i) => tresc !== stara[i])) location.reload();
+  } catch { /* brak sieci: sprawdzimy później */ }
+}
+setInterval(sprawdzWersje, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", sprawdzWersje);
+addEventListener("load", sprawdzWersje);
 
 // Po wczytaniu obu skryptów, bo lista i wykres korzystają z portfel.js.
 addEventListener("DOMContentLoaded", async () => {
