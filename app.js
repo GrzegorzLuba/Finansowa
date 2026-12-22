@@ -291,6 +291,7 @@ addEventListener("hashchange", wybierz);
 
 let pobrano = "";
 function pokazDane(dane) {
+  $("komunikat").hidden = true;
   spis = dane.walory;
   pobrano = dane.pobrano;
   $("pobrano").textContent = `Dane pobrano ${new Date(pobrano).toLocaleString("pl-PL", { dateStyle: "long", timeStyle: "short" })}`;
