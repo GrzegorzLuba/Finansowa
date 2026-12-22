@@ -13,10 +13,13 @@ Edytuj `walory.json`. Po zapisaniu na gałęzi `main` strona odświeży się sam
   w procentach dla kolejnych lat. Co roku, w rocznicę zakupu, dopisz nową stawkę
   (inflacja + marża). Bez niej strona oznaczy obligację jako nieaktualną.
 
-## Pierwsze uruchomienie
+## Publikacja
 
-1. Settings → Pages → Source: **GitHub Actions**.
-2. Actions → „Aktualizacja notowań” → **Run workflow**.
+Settings → Pages → Source: **Deploy from a branch**, gałąź `main`, folder `/ (root)`.
+Po każdym zapisie na `main` GitHub sam publikuje stronę:
+https://grzegorzluba.github.io/Finansowa/
+
+Notowania można odświeżyć od razu: Actions → „Aktualizacja notowań” → **Run workflow**.
 
 ## Uruchomienie na komputerze
 

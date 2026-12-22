@@ -10,20 +10,15 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: strona
+  group: notowania
   cancel-in-progress: false
 
 jobs:
-  publikuj:
+  pobierz:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -40,11 +35,3 @@ jobs:
           git add data
           git diff --cached --quiet || git commit -m "Aktualizacja notowań"
           git push
-      - name: Przygotowanie strony
-        run: |
-          mkdir _site
-          cp -r index.html style.css app.js data _site/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-      - id: pages
-        uses: actions/deploy-pages@v4
