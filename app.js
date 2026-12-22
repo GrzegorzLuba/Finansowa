@@ -339,9 +339,11 @@ new ResizeObserver(() => walor && rysujWykres()).observe($("wykres"));
 addEventListener("hashchange", wybierz);
 
 let pobrano = "";
+let opisy = [];
 function pokazDane(dane) {
   $("komunikat").hidden = true;
-  spis = dane.walory;
+  // Kursy są z gałęzi dane, a nazwy i opisy z walory.json, więc zmiana opisu działa od razu z nową wersją strony.
+  spis = opisy.flatMap((o) => dane.walory.filter((w) => w.symbol === o.symbol).map((w) => ({ ...w, ...o })));
   pobrano = dane.pobrano;
   $("pobrano").textContent = `Dane pobrano ${new Date(pobrano).toLocaleString("pl-PL", { dateStyle: "long", timeStyle: "short" })}`;
   pamiec.clear();
@@ -364,7 +366,7 @@ document.addEventListener("visibilitychange", odswiezWTle);
  * Przeglądarka może pokazać starą kopię strony. Porównujemy więc wczytane pliki
  * z tymi na serwerze i gdy jest nowsza wersja, wczytujemy stronę ponownie.
  */
-const PLIKI_STRONY = [location.href.split("#")[0],
+const PLIKI_STRONY = [location.href.split("#")[0], "walory.json",
   ...[...document.querySelectorAll("script[src], link[rel=stylesheet]")].map((e) => e.src || e.href)];
 const trescPlikow = (cache) => Promise.all(PLIKI_STRONY.map(async (p) => {
   const odp = await fetch(p, { cache });
@@ -381,13 +383,15 @@ async function sprawdzWersje() {
     if (stara && nowa.some((tresc, i) => tresc !== stara[i])) location.reload();
   } catch { /* brak sieci: sprawdzimy później */ }
 }
-setInterval(sprawdzWersje, 5 * 60 * 1000);
+setInterval(sprawdzWersje, 2 * 60 * 1000);
 document.addEventListener("visibilitychange", sprawdzWersje);
 addEventListener("load", sprawdzWersje);
 
 (async () => {
   try {
-    pokazDane(await json(DANE + "spis.json"));
+    const [walory, dane] = await Promise.all([json("walory.json"), json(DANE + "spis.json")]);
+    opisy = walory;
+    pokazDane(dane);
   } catch (e) {
     return komunikat("Nie udało się wczytać notowań. Odśwież stronę za chwilę.");
   }
