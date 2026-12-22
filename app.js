@@ -63,6 +63,10 @@ function zeZnakiem(k, jednostka, m = 2) {
   return e;
 }
 
+/** Na przykład: ▲ +0,40 PLN (+0,12%) */
+const zmianaKwotowa = (od, doKursu, waluta) =>
+  zeZnakiem(doKursu - od, ` ${waluta} (${zmiana(od, doKursu).lastChild.textContent})`, miejsca(doKursu));
+
 // ---------- lista ----------
 function iskra(kursy) {
   const min = Math.min(...kursy), rozstep = Math.max(...kursy) - min || 1;
@@ -111,7 +115,7 @@ async function wybierz() {
   $("symbol").textContent = [w.symbol !== w.nazwa && w.symbol, w.opis].filter(Boolean).join(" · ");
   $("kurs").replaceChildren(liczba(w.kurs), " ", el("span", {}, w.waluta));
   $("zmiana").replaceChildren("Zmiana dzienna: ",
-    zeZnakiem(w.kurs - w.poprzedni, ` ${w.waluta} (${zmiana(w.poprzedni, w.kurs).lastChild.textContent})`, miejsca(w.kurs)),
+    zmianaKwotowa(w.poprzedni, w.kurs, w.waluta),
     el("small", {}, `Stan na ${dzien(w.data)}, względem poprzedniego notowania`));
   pokazDywidendy(pamiec.get(w.symbol).dywidendy);
   pokazZakres();
@@ -161,7 +165,11 @@ function pokazZakres() {
   const kursy = widok.map(([, k]) => k);
   const min = widok[kursy.indexOf(Math.min(...kursy))], max = widok[kursy.indexOf(Math.max(...kursy))];
   const pozycja = (nazwa, ...wartosc) => el("div", {}, el("dt", {}, nazwa), el("dd", {}, ...wartosc));
+  // W ciągu dnia liczy się zmiana od poprzedniego zamknięcia, tak jak w „Zmianie dziennej” nad wykresem.
+  const [start, koniec, od] = wybrany === 0
+    ? [walor.poprzedni, walor.kurs, "poprzedniego zamknięcia"] : [kursy[0], kursy.at(-1), dzien(widok[0][0])];
   $("podsumowanie").replaceChildren(
+    pozycja(`Zmiana od ${od}`, zmianaKwotowa(start, koniec, walor.waluta)),
     pozycja(`Najniżej, ${chwila(min[0])}`, kwota(min[1], walor.waluta)),
     pozycja(`Najwyżej, ${chwila(max[0])}`, kwota(max[1], walor.waluta)));
   if (wybrany === 0) $("podsumowanie").prepend(pozycja("Sesja", dzien(widok.at(-1)[0])));
@@ -270,11 +278,7 @@ function rysujWykres() {
     if (i === null) return;
     celownik.setAttribute("x1", px);
     celownik.setAttribute("x2", px);
-    const wDniu = widok === przebieg;
-    const poprzedni = wDniu ? walor.poprzedni : kursy[n - 1];
     dymek.replaceChildren(el("b", {}, kwota(kursy[n], walor.waluta)), chwila(widok[n][0]));
-    if (poprzedni) dymek.append(el("div", {}, zmiana(poprzedni, kursy[n], wDniu ? " od poprzedniego zamknięcia" : " od poprzedniej sesji")));
-    if (n) dymek.append(el("div", {}, zmiana(kursy[0], kursy[n], ` od ${chwila(widok[0][0])}`)));
     const sz = dymek.offsetWidth;
     // Okienko w tej połowie wysokości, w której nie zasłania wskazanego punktu.
     dymek.style.top = `${y(kursy[n]) < H / 2 ? dol - dymek.offsetHeight : 0}px`;

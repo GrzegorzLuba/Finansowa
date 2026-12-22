@@ -71,8 +71,7 @@ h2 { font-size: 20px; line-height: 1.25; }
   background: var(--karta); border: 1px solid var(--linia); border-radius: 6px; font-size: 14px;
   box-shadow: 0 2px 8px rgb(0 0 0 / .12);
 }
-#dymek b, #dymek div { display: block; }
-#dymek b { font-size: 16px; }
+#dymek b { display: block; font-size: 16px; }
 
 #podsumowanie { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 14px; }
 dt { color: var(--tekst-2); font-size: 14px; }
