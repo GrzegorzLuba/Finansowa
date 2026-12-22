@@ -72,6 +72,7 @@ def main():
             except Exception as blad:
                 print(f"{w['symbol']}: brak kursów z dnia: {blad}", file=sys.stderr)
                 przebieg = stare.get("dzien", [])
+            zapisz(plik, {"symbol": w["symbol"], "waluta": waluta, "dzien": przebieg}, "notowania", notowania)
             udane += 1
         except Exception:
             if not stare:
