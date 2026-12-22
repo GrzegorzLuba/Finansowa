@@ -99,9 +99,11 @@ def main():
                 print(f"{w['symbol']}: brak kursów z dnia: {blad}", file=sys.stderr)
                 przebieg = stare.get("dzien", [])
             pola = {"symbol": w["symbol"], "waluta": waluta, "dzien": przebieg}
-            if "wyplaty" in w:  # Yahoo podaje tylko dzień odcięcia, dzień dywidendy i wypłaty są w walory.json
-                pola["dywidendy"] = [{"odciecie": d, "kwota": k, "dzien": None, "wyplata": None, **w["wyplaty"].get(d, {})}
-                                     for d, k in dywidendy]
+            if "wyplaty" in w:  # Yahoo podaje tylko dzień odcięcia, dni wypłaty są w walory.json
+                pola["dywidendy"] = [
+                    # Ostatnia sesja przed odcięciem to ostatni dzień zakupu z prawem do dywidendy.
+                    {"odciecie": d, "kupno": max(s for s, _ in notowania if s < d), "kwota": k, "wyplata": w["wyplaty"].get(d)}
+                    for d, k in dywidendy if notowania[0][0] < d]
             zapisz(plik, pola, "notowania", notowania)
             udane += 1
         except Exception:
