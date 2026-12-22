@@ -147,8 +147,12 @@ function pokazDywidendy(dywidendy = []) {
 
   $("wyplacone").querySelector("tbody").replaceChildren(
     ...wyplacone.map((d) => wiersz(dzien(d.wyplata), kwotaD(d), dzien(d.kupno))));
-  const suma = wyplacone.reduce((s, d) => s + d.kwota, 0);
-  $("wyplacone").querySelector("tfoot").replaceChildren(wiersz("Razem", kwotaD({ kwota: suma }), ""));
+  const suma = (lista) => lista.reduce((s, d) => s + d.kwota, 0);
+  // Stopa roczna: tylko wypłaty z ostatnich 12 miesięcy, żeby nie rosła wraz z długością listy.
+  const rokTemu = `${Number(dzis.slice(0, 4)) - 1}${dzis.slice(4)}`;
+  const stopa = suma(wyplacone.filter((d) => d.wyplata > rokTemu)) / walor.kurs * 100;
+  $("wyplacone").querySelector("tfoot").replaceChildren(
+    wiersz("Razem", kwotaD({ kwota: suma(wyplacone) }), ""), wiersz("Stopa dywidendy", `${liczba(stopa, 2)}%`, ""));
   $("planowane").querySelector("tbody").replaceChildren(
     ...ogloszone.map((d) => wiersz(d.wyplata ? dzien(d.wyplata) : "jeszcze nieznany", kwotaD(d), dzien(d.kupno))),
     ...terminy.map((t) => wiersz(`ok. ${dzien(t)}`, "nieogłoszona", "nieogłoszony")));
