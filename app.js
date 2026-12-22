@@ -143,6 +143,8 @@ function pokazDywidendy(dywidendy = []) {
 
   $("wyplacone").querySelector("tbody").replaceChildren(
     ...wyplacone.map((d) => wiersz(dzien(d.wyplata), kwotaD(d), dzien(d.odciecie))));
+  const suma = wyplacone.reduce((s, d) => s + d.kwota, 0);
+  $("wyplacone").querySelector("tfoot").replaceChildren(wiersz("Razem", kwotaD({ kwota: suma }), ""));
   $("planowane").querySelector("tbody").replaceChildren(
     ...ogloszone.map((d) => wiersz(d.wyplata ? dzien(d.wyplata) : "jeszcze nieznany", kwotaD(d), dzien(d.odciecie))),
     ...terminy.map((t) => wiersz(`ok. ${dzien(t)}`, "nieogłoszona", "nieogłoszone")));
