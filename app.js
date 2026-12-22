@@ -1,0 +1,258 @@
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const ZAKRESY = [
+  ["1 mies.", (d) => d.setUTCMonth(d.getUTCMonth() - 1)],
+  ["3 mies.", (d) => d.setUTCMonth(d.getUTCMonth() - 3)],
+  ["6 mies.", (d) => d.setUTCMonth(d.getUTCMonth() - 6)],
+  ["Ten rok", (d) => d.setUTCFullYear(d.getUTCFullYear() - 1, 11, 31)],
+  ["1 rok", (d) => d.setUTCFullYear(d.getUTCFullYear() - 1)],
+  ["5 lat", (d) => d.setUTCFullYear(d.getUTCFullYear() - 5)],
+];
+
+let spis = [];
+let walor = null;      // wybrany wpis ze spisu
+let historia = [];     // cała historia wybranego waloru: [[data, kurs], ...]
+let widok = [];        // część historii w wybranym zakresie
+let zakres = 4;
+const pamiec = new Map();
+
+// ---------- formatowanie ----------
+const miejsca = (k) => (Math.abs(k) < 10 ? 4 : 2);
+const liczba = (k, m = miejsca(k)) =>
+  k.toLocaleString("pl-PL", { minimumFractionDigits: m, maximumFractionDigits: m, useGrouping: "always" });
+const kwota = (k, waluta) => `${liczba(k)} ${waluta}`.trim();
+const dzien = (d, opcje = { day: "numeric", month: "long", year: "numeric" }) =>
+  new Date(d).toLocaleDateString("pl-PL", { ...opcje, timeZone: "UTC" });
+
+function el(znacznik, atrybuty = {}, ...dzieci) {
+  const e = document.createElement(znacznik);
+  for (const [k, v] of Object.entries(atrybuty)) e.setAttribute(k, v);
+  e.append(...dzieci);
+  return e;
+}
+function svg(znacznik, atrybuty = {}, tekst) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", znacznik);
+  for (const [k, v] of Object.entries(atrybuty)) e.setAttribute(k, v);
+  if (tekst !== undefined) e.textContent = tekst;
+  return e;
+}
+function zmiana(od, doK, dopisek = "") {
+  const p = (doK / od - 1) * 100;
+  const zero = Math.abs(p) < 0.005;
+  const e = el("span", { class: zero ? "" : p > 0 ? "wzrost" : "spadek" });
+  if (!zero) e.append(el("span", { class: "strzalka", "aria-hidden": "true" }, p > 0 ? "▲ " : "▼ "));
+  e.append(`${zero ? "" : p > 0 ? "+" : "−"}${liczba(Math.abs(p), 2)}%${dopisek}`);
+  return e;
+}
+
+// ---------- lista ----------
+function iskra(kursy) {
+  const min = Math.min(...kursy), rozstep = Math.max(...kursy) - min || 1;
+  const d = kursy.map((k, i) => `${2 + (i / (kursy.length - 1)) * 60},${25 - ((k - min) / rozstep) * 22}`).join(" ");
+  const s = svg("svg", { viewBox: "0 0 64 28", "aria-hidden": "true" });
+  s.append(svg("polyline", { points: d, class: "seria", style: "stroke-width:1.5" }));
+  return s;
+}
+function rysujListe() {
+  const grupy = Map.groupBy ? Map.groupBy(spis, (w) => w.grupa) : spis.reduce(
+    (m, w) => m.set(w.grupa, [...(m.get(w.grupa) || []), w]), new Map());
+  for (const [grupa, walory] of grupy) {
+    $("lista").append(el("h3", {}, grupa));
+    for (const w of walory) {
+      const p = el("button", { type: "button", "data-symbol": w.symbol },
+        el("span", { class: "nazwa" }, w.nazwa, el("small", {}, w.aktualne ? (w.symbol === w.nazwa ? "" : w.symbol) : `nieaktualne, z ${dzien(w.data)}`)),
+        iskra(w.ostatnie),
+        el("span", { class: "liczby" }, liczba(w.kurs), el("small", {}, zmiana(w.poprzedni, w.kurs))));
+      p.addEventListener("click", () => {
+        location.hash = encodeURIComponent(w.symbol);
+        if (matchMedia("(max-width: 860px)").matches) $("szczegoly").scrollIntoView();
+      });
+      $("lista").append(p);
+    }
+  }
+}
+
+// ---------- szczegóły ----------
+async function wybierz() {
+  const symbol = decodeURIComponent(location.hash.slice(1));
+  const w = spis.find((x) => x.symbol === symbol) || spis[0];
+  for (const p of $("lista").querySelectorAll("button")) {
+    p.toggleAttribute("aria-current", p.dataset.symbol === w.symbol);
+  }
+  try {
+    if (!pamiec.has(w.symbol)) pamiec.set(w.symbol, (await json(`data/${w.plik}`)).notowania);
+  } catch (e) {
+    return komunikat(`Nie udało się wczytać historii: ${w.nazwa}. Odśwież stronę.`);
+  }
+  walor = w;
+  historia = pamiec.get(w.symbol);
+  $("szczegoly").hidden = false;
+  $("nazwa").textContent = w.nazwa;
+  $("symbol").textContent = [w.symbol !== w.nazwa && w.symbol, w.opis].filter(Boolean).join(" · ");
+  $("kurs").replaceChildren(liczba(w.kurs), " ", el("span", {}, w.waluta));
+  $("zmiana").replaceChildren(zmiana(w.poprzedni, w.kurs), ` od poprzedniego notowania, stan na ${dzien(w.data)}`);
+  pokazZakres();
+}
+
+function pokazZakres() {
+  [...$("zakresy").children].forEach((p, i) => p.setAttribute("aria-pressed", String(i === zakres)));
+  const od = new Date(historia.at(-1)[0]);
+  ZAKRESY[zakres][1](od);
+  const granica = od.toISOString().slice(0, 10);
+  // Punktem odniesienia jest ostatnie zamknięcie nie późniejsze niż początek zakresu.
+  let start = historia.findIndex(([d]) => d > granica);
+  start = Math.max(0, start - 1);
+  widok = historia.slice(start);
+  if (widok.length < 2) widok = historia.slice(-2);
+
+  const kursy = widok.map(([, k]) => k);
+  const min = widok[kursy.indexOf(Math.min(...kursy))], max = widok[kursy.indexOf(Math.max(...kursy))];
+  const pozycja = (nazwa, ...wartosc) => el("div", {}, el("dt", {}, nazwa), el("dd", {}, ...wartosc));
+  $("podsumowanie").replaceChildren(
+    pozycja(`Zmiana od ${dzien(widok[0][0])}`, zmiana(kursy[0], kursy.at(-1))),
+    pozycja(`Najniżej, ${dzien(min[0])}`, kwota(min[1], walor.waluta)),
+    pozycja(`Najwyżej, ${dzien(max[0])}`, kwota(max[1], walor.waluta)));
+  rysujWykres();
+  if ($("tabela").open) rysujTabele();
+}
+
+function rysujTabele() {
+  const wiersze = widok.map(([d, k], i) => el("tr", {},
+    el("td", {}, dzien(d)), el("td", {}, liczba(k)), el("td", {}, i ? zmiana(widok[i - 1][1], k) : "–")));
+  $("tabela").querySelector("tbody").replaceChildren(...wiersze.reverse());
+}
+
+// ---------- wykres ----------
+function podzialkaY(min, max, ile) {
+  const surowy = (max - min) / ile, rzad = 10 ** Math.floor(Math.log10(surowy));
+  const krok = [1, 2, 2.5, 5, 10].map((m) => m * rzad).find((k) => k >= surowy);
+  const wynik = [];
+  for (let i = Math.ceil(min / krok); i * krok <= max; i++) wynik.push(i * krok);
+  const m = Math.max(0, -Math.floor(Math.log10(krok) + 1e-9)) + (/^25/.test(String(krok / rzad * 10)) ? 1 : 0);
+  return wynik.map((k) => [k, liczba(k, Math.min(m, 6))]);
+}
+function podzialkaX(szerokosc) {
+  const t0 = Date.parse(widok[0][0]), dni = (Date.parse(widok.at(-1)[0]) - t0) / 864e5;
+  const maks = Math.max(3, Math.floor(szerokosc / 65));
+  const wynik = [];
+  if (dni <= 45) {
+    const co = Math.ceil(dni / maks);
+    for (let i = co; i < dni; i += co) wynik.push([t0 + i * 864e5, { day: "numeric", month: "short" }]);
+    return wynik;
+  }
+  const co = [1, 2, 3, 4, 6, 12].find((m) => dni / 30.4 / m <= maks) || 24;
+  const d = new Date(t0);
+  d.setUTCDate(1);
+  for (d.setUTCMonth(d.getUTCMonth() + 1); d <= Date.parse(widok.at(-1)[0]); d.setUTCMonth(d.getUTCMonth() + 1)) {
+    if (d.getUTCMonth() % co) continue;
+    wynik.push([+d, co === 12 || co === 24 || d.getUTCMonth() === 0 ? { year: "numeric" } : { month: "short" }]);
+  }
+  return wynik;
+}
+
+let wskaz = () => {};   // pokazuje celownik na punkcie o danym numerze
+let wskazany = null;
+
+function rysujWykres() {
+  const W = $("wykres").clientWidth, H = $("wykres").clientHeight;
+  if (!W || !widok.length) return;
+  const kursy = widok.map(([, k]) => k), czasy = widok.map(([d]) => Date.parse(d));
+  let min = Math.min(...kursy), max = Math.max(...kursy);
+  const zapas = (max - min) * 0.06 || max * 0.01;
+  min -= zapas; max += zapas;
+
+  const osY = podzialkaY(min, max, H < 300 ? 4 : 5);
+  const prawy = 12 + Math.max(...osY.map(([, t]) => t.length)) * 7;
+  const dol = H - 24, gora = 8, szer = W - prawy;
+  const x = (t) => ((t - czasy[0]) / (czasy.at(-1) - czasy[0])) * (szer - 8) + 2;
+  const y = (k) => dol - ((k - min) / (max - min)) * (dol - gora);
+
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}` });
+  for (const [k, t] of osY) {
+    s.append(svg("line", { x1: 0, x2: szer, y1: y(k), y2: y(k), class: "siatka" }),
+      svg("text", { x: W, y: y(k) + 4, "text-anchor": "end" }, t));
+  }
+  let koniec = -Infinity;
+  for (const [t, opcje] of podzialkaX(szer)) {
+    if (x(t) < 20 || x(t) > szer - 16 || x(t) - koniec < 48) continue;
+    koniec = x(t);
+    s.append(svg("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, dzien(t, opcje)));
+  }
+  const punkty = kursy.map((k, i) => `${x(czasy[i]).toFixed(1)},${y(k).toFixed(1)}`);
+  s.append(
+    svg("path", { class: "pole", d: `M${x(czasy[0])},${dol}L${punkty.join("L")}L${x(czasy.at(-1))},${dol}Z` }),
+    svg("path", { class: "seria", d: `M${punkty.join("L")}` }));
+  const celownik = svg("line", { y1: gora, y2: dol, class: "celownik", visibility: "hidden" });
+  const punkt = svg("circle", { r: 5, class: "punkt", cx: x(czasy.at(-1)), cy: y(kursy.at(-1)) });
+  s.append(celownik, punkt);
+
+  const dymek = el("div", { id: "dymek", hidden: "" });
+  $("wykres").replaceChildren(s, dymek);
+  $("wykres").setAttribute("aria-label",
+    `Wykres kursu: ${walor.nazwa}, od ${dzien(widok[0][0])} do ${dzien(widok.at(-1)[0])}. Strzałki w lewo i prawo pokazują kolejne dni.`);
+
+  wskazany = null;
+  wskaz = (i) => {
+    wskazany = i;
+    const n = i ?? kursy.length - 1, px = x(czasy[n]);
+    punkt.setAttribute("cx", px);
+    punkt.setAttribute("cy", y(kursy[n]));
+    celownik.setAttribute("visibility", i === null ? "hidden" : "visible");
+    dymek.hidden = i === null;
+    if (i === null) return;
+    celownik.setAttribute("x1", px);
+    celownik.setAttribute("x2", px);
+    dymek.replaceChildren(el("b", {}, kwota(kursy[n], walor.waluta)), dzien(widok[n][0]));
+    const sz = dymek.offsetWidth;
+    dymek.style.left = `${px + 12 + sz > szer ? Math.max(0, px - 12 - sz) : px + 12}px`;
+  };
+  wskaz.zPiksela = (px) => {
+    let naj = 0;
+    czasy.forEach((t, i) => { if (Math.abs(x(t) - px) < Math.abs(x(czasy[naj]) - px)) naj = i; });
+    wskaz(naj);
+  };
+}
+
+// ---------- start ----------
+async function json(adres) {
+  const odp = await fetch(adres, { cache: "no-cache" });
+  if (!odp.ok) throw new Error(`${adres}: ${odp.status}`);
+  return odp.json();
+}
+function komunikat(tekst) {
+  $("komunikat").textContent = tekst;
+  $("komunikat").hidden = false;
+}
+
+ZAKRESY.forEach(([nazwa], i) => {
+  const p = el("button", { type: "button" }, nazwa);
+  p.addEventListener("click", () => { zakres = i; pokazZakres(); });
+  $("zakresy").append(p);
+});
+const naWykresie = (e) => wskaz.zPiksela(e.clientX - $("wykres").getBoundingClientRect().left);
+$("wykres").addEventListener("pointermove", naWykresie);
+$("wykres").addEventListener("pointerdown", naWykresie);
+$("wykres").addEventListener("pointerleave", () => wskaz(null));
+$("wykres").addEventListener("blur", () => wskaz(null));
+$("wykres").addEventListener("keydown", (e) => {
+  const krok = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!krok) return;
+  e.preventDefault();
+  wskaz(Math.min(widok.length - 1, Math.max(0, (wskazany ?? widok.length - 1) + krok)));
+});
+$("tabela").addEventListener("toggle", () => $("tabela").open && rysujTabele());
+new ResizeObserver(() => walor && rysujWykres()).observe($("wykres"));
+addEventListener("hashchange", wybierz);
+
+(async () => {
+  try {
+    const dane = await json("data/spis.json");
+    spis = dane.walory;
+    $("pobrano").textContent = `Dane pobrano ${new Date(dane.pobrano).toLocaleString("pl-PL", { dateStyle: "long", timeStyle: "short" })}`;
+  } catch (e) {
+    return komunikat("Nie udało się wczytać notowań. Odśwież stronę za chwilę.");
+  }
+  rysujListe();
+  wybierz();
+})();

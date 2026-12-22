@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+  --tlo: #f3f5f7; --karta: #ffffff; --tekst: #191919; --tekst-2: #5f6368;
+  --linia: #e1e4e8; --wybor: #e8f1fc; --seria: #257de0;
+  --wzrost: #008a17; --spadek: #d43536;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --tlo: #101112; --karta: #191919; --tekst: #efefef; --tekst-2: #a3a3a3;
+    --linia: #303234; --wybor: #1c2b3d; --seria: #338ced;
+    --wzrost: #0aac23; --spadek: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto; max-width: 1200px; padding: 24px 20px 32px;
+  background: var(--tlo); color: var(--tekst);
+  font: 16px/1.45 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+h1, h2, p, dl, dd { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--seria); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+h1 { font-size: 24px; }
+#pobrano, footer { color: var(--tekst-2); font-size: 14px; }
+footer { margin-top: 20px; }
+#komunikat { padding: 10px 14px; margin-bottom: 16px; border: 1px solid var(--linia); border-radius: 8px; background: var(--karta); }
+
+main { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 16px; align-items: start; }
+#lista, #szczegoly { background: var(--karta); border-radius: 10px; }
+#lista { padding: 8px; }
+#lista h3 { margin: 0; padding: 12px 10px 4px; font-size: 14px; font-weight: 600; color: var(--tekst-2); }
+#lista button {
+  display: grid; grid-template-columns: minmax(0, 1fr) 64px 104px; gap: 10px; align-items: center;
+  width: 100%; padding: 9px 10px; border: 0; border-radius: 6px; background: none; text-align: left;
+}
+#lista button:hover { background: var(--tlo); }
+#lista button[aria-current] { background: var(--wybor); }
+#lista .nazwa { overflow-wrap: anywhere; line-height: 1.25; }
+#lista .liczby { text-align: right; font-variant-numeric: tabular-nums; line-height: 1.3; }
+#lista small { display: block; font-size: 13px; color: var(--tekst-2); }
+#lista svg { width: 64px; height: 28px; }
+
+.strzalka { font-size: .8em; }
+.wzrost .strzalka { color: var(--wzrost); }
+.spadek .strzalka { color: var(--spadek); }
+
+#szczegoly { padding: 20px; }
+h2 { font-size: 20px; line-height: 1.25; }
+#symbol { color: var(--tekst-2); font-size: 14px; }
+#kurs { margin-top: 10px; font-size: 38px; font-weight: 600; line-height: 1.15; }
+#kurs span { font-size: 18px; font-weight: 400; color: var(--tekst-2); }
+#zakresy { display: flex; flex-wrap: wrap; gap: 4px; margin: 18px 0 10px; }
+#zakresy button { padding: 6px 12px; border: 1px solid var(--linia); border-radius: 6px; background: none; font-size: 14px; }
+#zakresy button[aria-pressed="true"] { background: var(--wybor); border-color: var(--seria); }
+
+#wykres { position: relative; height: 340px; touch-action: pan-y; border-radius: 4px; }
+#wykres svg { display: block; width: 100%; height: 100%; }
+#wykres text { fill: var(--tekst-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.siatka { stroke: var(--linia); }
+.seria { fill: none; stroke: var(--seria); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pole { fill: var(--seria); opacity: .1; }
+.celownik { stroke: var(--tekst-2); }
+.punkt { fill: var(--seria); stroke: var(--karta); stroke-width: 2; }
+#dymek {
+  position: absolute; top: 0; padding: 6px 10px; pointer-events: none; white-space: nowrap;
+  background: var(--karta); border: 1px solid var(--linia); border-radius: 6px; font-size: 14px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .12);
+}
+#dymek b { display: block; font-size: 16px; }
+
+#podsumowanie { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 14px; }
+dt { color: var(--tekst-2); font-size: 14px; }
+dd { font-weight: 600; }
+details { margin-top: 18px; border-top: 1px solid var(--linia); padding-top: 12px; }
+summary { cursor: pointer; }
+.przewijanie { max-height: 320px; overflow: auto; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; background: var(--karta); font-size: 14px; color: var(--tekst-2); font-weight: 600; }
+th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--linia); }
+th:first-child, td:first-child { text-align: left; }
+
+@media (max-width: 860px) {
+  body { padding: 16px 12px 24px; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  #szczegoly { order: -1; padding: 16px 14px; }
+  #wykres { height: 260px; }
+  #zakresy { display: grid; grid-template-columns: repeat(3, 1fr); }
+  #zakresy button { padding: 10px 8px; }
+}

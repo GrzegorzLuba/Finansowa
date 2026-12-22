@@ -1,0 +1,17 @@
+[
+  { "symbol": "GC=F", "nazwa": "Złoto", "grupa": "Surowce",
+    "opis": "Kontrakt terminowy COMEX, cena za uncję" },
+
+  { "symbol": "FWRA.L", "nazwa": "FWRA", "grupa": "ETF",
+    "opis": "Invesco FTSE All-World UCITS ETF Acc, giełda w Londynie" },
+  { "symbol": "ETFBDIVPL.WA", "nazwa": "Beta ETF Dywidenda Plus", "grupa": "ETF",
+    "opis": "ETF na indeks WIGdivplus, GPW" },
+
+  { "symbol": "SNT.WA", "nazwa": "Synektik", "grupa": "Akcje",
+    "opis": "GPW" },
+
+  { "symbol": "EDO1235", "nazwa": "EDO1235", "grupa": "Obligacje skarbowe",
+    "zakup": "2025-12-01", "oprocentowanie": [5.60, 5.50] },
+  { "symbol": "EDO1236", "nazwa": "EDO1236", "grupa": "Obligacje skarbowe",
+    "zakup": "2026-12-01", "oprocentowanie": [5.35] }
+]
