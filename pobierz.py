@@ -123,7 +123,7 @@ def main():
             waluta, notowania = stare["waluta"], stare["notowania"]
         spis.append({**w, "plik": plik.name, "waluta": waluta, "aktualne": aktualne,
                      "data": notowania[-1][0], "kurs": notowania[-1][1],
-                     "poprzedni": notowania[-2][1], "ostatnie": [k for _, k in notowania[-30:]]})
+                     "poprzedni": notowania[-2][1]})
         print(f"{w['symbol']}: {notowania[-1][1]} {waluta} ({notowania[-1][0]})")
 
     if not udane:
