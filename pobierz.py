@@ -71,6 +71,13 @@ def pobierz_dzien(symbol):
             for d, k in historia["Close"].dropna().items()]
 
 
+def uzupelnij(notowania, stare):
+    """Dokłada sesje z ostatnich 10 dni, które Yahoo chwilowo pomija (np. wczorajszą, rano przed otwarciem giełdy)."""
+    od = (datetime.now(timezone.utc) - timedelta(days=10)).strftime("%Y-%m-%d")
+    sa = {d for d, _ in notowania}
+    return sorted(notowania + [[d, k] for d, k in stare if d >= od and d not in sa])
+
+
 def zapisz(sciezka, pola, klucz, wiersze):
     """JSON z jednym wierszem na linię, żeby zmiany w gicie były małe."""
     glowa = json.dumps(pola, ensure_ascii=False)[:-1]
@@ -93,6 +100,7 @@ def main():
         przebieg = []  # kursy z ostatniej sesji
         try:
             waluta, notowania, dywidendy = pobierz(w["symbol"])
+            notowania = uzupelnij(notowania, stare.get("notowania", []))
             try:
                 przebieg = pobierz_dzien(w["symbol"])
             except Exception as blad:
