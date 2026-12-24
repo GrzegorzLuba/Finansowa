@@ -1,7 +1,7 @@
 name: Harmonogram 1
 
 # GitHub uruchamia jeden harmonogram najwyżej raz na 40-60 minut, nawet gdy prosi się o 5 minut.
-# Dlatego jest ich sześć, każdy dwa razy na godzinę. Razem daje to jedno pobranie co 5 minut.
+# Dlatego jest ich sześć. Zmierzone 24.12.2026: razem ok. 6 pobrań na godzinę, z przerwą do ok. 30 minut.
 on:
   schedule:
     # Dni robocze, godziny UTC (w Polsce +1 zimą, +2 latem)

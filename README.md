@@ -1,7 +1,7 @@
 # Notowania
 
 Strona z cenami i wykresami wybranych walorów. GitHub Actions pobiera dane
-w dni robocze według sześciu harmonogramów (razem co 5 minut, choć GitHub część z nich opóźnia) i zapisuje je na gałęzi `dane`.
+w dni robocze według sześciu harmonogramów (razem ok. 6 razy na godzinę, nierówno: przerwy od kilku do ok. 30 minut) i zapisuje je na gałęzi `dane`.
 Strona czyta je stamtąd i sama się odświeża.
 
 ## Zmiana listy walorów
