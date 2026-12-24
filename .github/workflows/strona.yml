@@ -3,10 +3,8 @@ name: Aktualizacja notowań
 on:
   push:
     branches: [main]
-  schedule:
-    # Dni robocze co 5 minut, godziny UTC (w Polsce +1 zimą, +2 latem)
-    - cron: "2-57/5 7-21 * * 1-5"
   workflow_dispatch:
+  workflow_call:   # wywołują go harmonogram-1.yml ... harmonogram-6.yml
 
 permissions:
   contents: write
@@ -44,11 +42,13 @@ jobs:
           git commit -qm "Aktualizacja notowań"
           git push -f origin HEAD:dane
       - name: Podtrzymanie harmonogramu
-        # GitHub wyłącza harmonogram po 60 dniach bez zmian w repozytorium. Raz w tygodniu włączamy go ponownie.
+        # GitHub wyłącza harmonogram po 60 dniach bez zmian w repozytorium. Raz w tygodniu włączamy je ponownie.
         if: github.event_name == 'schedule'
         run: |
           if [ "$(date -u +%u%H)" = "107" ]; then
-            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/strona.yml/enable"
+            for n in 1 2 3 4 5 6; do
+              gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/harmonogram-$n.yml/enable"
+            done
           fi
         env:
           GH_TOKEN: ${{ github.token }}

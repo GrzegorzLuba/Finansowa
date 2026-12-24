@@ -1,0 +1,16 @@
+name: Harmonogram 6
+
+# GitHub uruchamia jeden harmonogram najwyżej raz na 40-60 minut, nawet gdy prosi się o 5 minut.
+# Dlatego jest ich sześć, każdy dwa razy na godzinę. Razem daje to jedno pobranie co 5 minut.
+on:
+  schedule:
+    # Dni robocze, godziny UTC (w Polsce +1 zimą, +2 latem)
+    - cron: "27,57 7-21 * * 1-5"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  pobierz:
+    uses: ./.github/workflows/strona.yml
