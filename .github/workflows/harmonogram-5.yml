@@ -4,8 +4,8 @@ name: Harmonogram 5
 # Dlatego jest ich sześć. Zmierzone 24.12.2026: razem ok. 6 pobrań na godzinę, z przerwą do ok. 30 minut.
 on:
   schedule:
-    # Dni robocze, godziny UTC (w Polsce +1 zimą, +2 latem)
-    - cron: "22,52 7-21 * * 1-5"
+    # Dni robocze, godziny UTC (w Polsce +1 zimą, +2 latem). Od 5, bo GitHub rusza rano ok. godzinę później.
+    - cron: "22,52 5-21 * * 1-5"
 
 permissions:
   contents: write

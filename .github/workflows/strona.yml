@@ -45,7 +45,7 @@ jobs:
         # GitHub wyłącza harmonogram po 60 dniach bez zmian w repozytorium. Raz w tygodniu włączamy je ponownie.
         if: github.event_name == 'schedule'
         run: |
-          if [ "$(date -u +%u%H)" = "107" ]; then
+          if [ "$(date -u +%u%H)" = "112" ]; then
             for n in 1 2 3 4 5 6; do
               gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/harmonogram-$n.yml/enable"
             done
